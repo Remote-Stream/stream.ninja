@@ -1,1352 +1,2600 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fa" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Free, open-source live streaming whiteboard with secure E2EE P2P sharing via VDO.Ninja and WHIP support">
-    <meta name="keywords" content="whiteboard, streaming, VDO.Ninja, WHIP, e2ee, p2p, drawing, collaboration">
-    <meta name="author" content="VDO.Ninja">
-    <meta property="og:title" content="VDO.Ninja Whiteboard">
-    <meta property="og:description" content="Free, open-source live streaming whiteboard with secure E2EE P2P sharing">
-    <meta property="og:image" content="https://vdo.ninja/media/logo.png">
-    <meta property="og:url" content="https://vdo.ninja/whiteboard">
-    <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTQgNGgyNHYyNEg0eiIvPjxwYXRoIGZpbGw9IiMwMDAiIGQ9Ik02IDZoMjB2MjBINnoiLz48cGF0aCBmaWxsPSIjZmZmIiBkPSJNOCA4aDE2djRsLTQgOHY0SDEydi00TDggMTJ6Ii8+PC9zdmc+">
-    <title>Whiteboard - Live Streaming Collaboration Tool</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>RemoteVM Whiteboard - تخته سفید آنلاین</title>
+    <meta name="theme-color" content="#0f172a">
+    <meta http-equiv="Content-Security-Policy" content="frame-src https://vdo.ninja;">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%23fff' x='10' y='10' width='80' height='80' rx='8'/></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
     <style>
         :root {
-            --canvas-bg: #ffffff;
-            --main-bg: #1a1a1a;
-            --container-bg: #2a2a2a;
-            --button-bg: #404040;
-            --button-hover: #505050;
-            --button-active: #606060;
-            --text-color: #ffffff;
-            --input-bg: #1a1a1a;
-            --border-color: #404040;
-            --accent-color: #898989;
-            --default-brush: #00FF00;
+            --color-bg-primary: #0a0f1a;
+            --color-bg-secondary: #111827;
+            --color-bg-tertiary: #1f2937;
+            --color-bg-card: #1e293b;
+            --color-bg-elevated: #334155;
+            --color-primary: #3b82f6;
+            --color-primary-hover: #2563eb;
+            --color-primary-light: rgba(59, 130, 246, 0.15);
+            --color-secondary: #8b5cf6;
+            --color-success: #10b981;
+            --color-warning: #f59e0b;
+            --color-danger: #ef4444;
+            --color-text-primary: #f8fafc;
+            --color-text-secondary: #94a3b8;
+            --color-text-tertiary: #64748b;
+            --color-border: #334155;
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+            --radius-sm: 0.375rem;
+            --radius-md: 0.5rem;
+            --radius-lg: 0.75rem;
+            --radius-xl: 1rem;
+            --font-family: 'Vazirmatn', system-ui, sans-serif;
         }
 
-        [data-theme="dark"] {
-            --canvas-bg: #000000;
-            --main-bg: #0a0a0a;
-            --container-bg: #1a1a1a;
-            --button-bg: #2a2a2a;
-            --button-hover: #3a3a3a;
-            --button-active: #4a4a4a;
-            --text-color: #e0e0e0;
-            --input-bg: #0a0a0a;
-            --border-color: #2a2a2a;
-            --accent-color: #606060;
-            --default-brush: #00FF00;
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { height: 100%; min-height: 100%; overflow: hidden; }
+        body { overscroll-behavior: none; }
+        button, input, textarea { font: inherit; }
+        button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+        
+        body {
+            font-family: var(--font-family);
+            background: var(--color-bg-primary);
+            color: var(--color-text-primary);
+            line-height: 1.5;
+            user-select: none;
         }
 
-        @media (prefers-color-scheme: dark) {
-            :root:not([data-theme="light"]) {
-                --canvas-bg: #000000;
-                --main-bg: #0a0a0a;
-                --container-bg: #1a1a1a;
-                --button-bg: #2a2a2a;
-                --button-hover: #3a3a3a;
-                --button-active: #4a4a4a;
-                --text-color: #e0e0e0;
-                --input-bg: #0a0a0a;
-                --border-color: #2a2a2a;
-                --accent-color: #606060;
-                --default-brush: #ffffff;
-            }
-        }
-
-        html, body {
-            height: 100%;
-            margin: 0;
+        .app {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            height: 100dvh;
+            min-height: 0;
             overflow: hidden;
         }
-        body {
-            background: var(--main-bg);
-            color: var(--text-color);
-            padding: 10px;
-            font-family: system-ui;
+
+        /* Header */
+        .header {
+            height: 50px;
             display: flex;
-            flex-direction: column;
-            box-sizing: border-box;
-        }
-        .whiteboard-container {
-            flex: 1;
-            background: var(--container-bg);
-            padding: 10px;
-            border-radius: 8px;
-            display: flex;
-            flex-direction: column;
-            position: relative;
-            min-height: 0;
-        }
-        #canvas {
-            cursor: crosshair;
-            width: auto;
-            height: auto;
-            background: var(--canvas-bg);
-            border-radius: 4px;
-            max-width: min(100%, calc((100vh - 140px) * 16/9));
-            max-height: calc(100vh - 140px);
-            margin: auto;
-            display: block;
-        }
-        .controls {
-            display: flex;
-            gap: 15px;
-            margin-bottom: 10px;
             align-items: center;
-            flex-wrap: wrap;
-            margin: auto;
-            padding-top: 40px;
+            justify-content: space-between;
+            padding: 0 1rem;
+            background: var(--color-bg-secondary);
+            border-bottom: 1px solid var(--color-border);
+            z-index: 100;
         }
-        button {
-            background: var(--button-bg);
-            color: var(--text-color);
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .brand__logo {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        .brand__text {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Canvas Area */
+        .canvas-area {
+            flex: 1;
+            display: flex;
+            position: relative;
+            overflow: hidden;
+            background: var(--color-bg-tertiary);
+        }
+
+        /* =============================================
+           Draggable Toolbar - قابل جابجایی
+           ============================================= */
+        .toolbar {
+            position: absolute;
+            top: 0.75rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.5rem;
+            padding-right: 2.5rem; /* فضا برای دستگیره */
+            background: rgba(30, 41, 59, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-lg);
+            z-index: 50;
+            transition: box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        /* حالت در حال درگ */
+        .toolbar.dragging {
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6), 0 0 0 2px var(--color-primary);
+            border-color: var(--color-primary);
+            cursor: grabbing;
+            opacity: 0.95;
+        }
+
+        /* دستگیره درگ */
+        .toolbar__drag-handle {
+            position: absolute;
+            left: 0;
+            top: 0;
+            right: 0 ;
+            bottom: 0;
+            width: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: grab;
+            color: var(--color-text-tertiary);
+            border-left: 1px solid var(--color-border);
+            border-radius: 0 var(--radius-xl) var(--radius-xl) 0;
+            transition: all 0.15s ease;
+        }
+
+        .toolbar__drag-handle:hover {
+            background: var(--color-bg-elevated);
+            color: var(--color-text-primary);
+        }
+
+        .toolbar__drag-handle:active,
+        .toolbar.dragging .toolbar__drag-handle {
+            cursor: grabbing;
+            background: var(--color-primary-light);
+            color: var(--color-primary);
+        }
+
+        .toolbar__drag-handle svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* نشانگر موقعیت */
+        .toolbar__position-indicator {
+            position: absolute;
+            top: -24px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 2px 8px;
+            background: var(--color-bg-elevated);
+            border-radius: var(--radius-sm);
+            font-size: 0.65rem;
+            color: var(--color-text-tertiary);
+            opacity: 0;
+            transition: opacity 0.2s ease;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        .toolbar.dragging .toolbar__position-indicator {
+            opacity: 1;
+        }
+
+        /* دکمه ریست موقعیت */
+        .toolbar__reset-btn {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--color-bg-elevated);
+            border: 1px solid var(--color-border);
+            border-radius: 50%;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.15s ease;
+            z-index: 10;
+        }
+
+        .toolbar:hover .toolbar__reset-btn.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .toolbar__reset-btn:hover {
+            background: var(--color-primary);
+            color: white;
+            border-color: var(--color-primary);
+        }
+
+        .toolbar__reset-btn svg {
+            width: 12px;
+            height: 12px;
+        }
+
+        .toolbar__divider {
+            width: 1px;
+            height: 28px;
+            background: var(--color-border);
+            margin: 0 0.25rem;
+        }
+
+        /* Canvas */
+        .canvas-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.5rem;
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            background: #ffffff;
+            border-radius: var(--radius-lg);
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #screenShareVideo { position:absolute; z-index:0; display:none; object-fit:contain; background:#fff; border-radius:var(--radius-lg); max-width:100%; max-height:100%; }
+        #canvas { position:relative; z-index:1; background:transparent;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-xl);
+            cursor: crosshair;
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        .canvas-wrapper[data-tool="brush"] #canvas { cursor: crosshair; }
+        .canvas-wrapper[data-tool="highlighter"] #canvas { cursor: crosshair; }
+        .canvas-wrapper[data-tool="eraser"] #canvas { cursor: cell; }
+        .canvas-wrapper[data-tool="text"] #canvas { cursor: text; }
+        .canvas-wrapper[data-tool="fill"] #canvas { cursor: cell; }
+
+        /* Tool Buttons */
+        .tool-btn {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
             border: none;
-            padding: 8px 16px;
-            border-radius: 4px;
+            border-radius: var(--radius-md);
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            transition: all 0.15s ease;
+            position: relative;
+        }
+
+        .tool-btn:hover {
+            background: var(--color-bg-elevated);
+            color: var(--color-text-primary);
+        }
+
+        .tool-btn--active {
+            background: var(--color-primary-light);
+            color: var(--color-primary);
+        }
+
+        .tool-btn svg { width: 20px; height: 20px; }
+        .tool-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        .tool-btn::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: calc(100% + 8px);
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 0.25rem 0.5rem;
+            background: var(--color-bg-elevated);
+            border-radius: var(--radius-sm);
+            font-size: 0.7rem;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.15s ease;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .tool-btn:hover::after {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Undo Badge */
+        .tool-btn .undo-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            min-width: 16px;
+            height: 16px;
+            padding: 0 4px;
+            background: var(--color-primary);
+            border-radius: 8px;
+            font-size: 0.6rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.15s ease;
+        }
+
+        .tool-btn .undo-badge.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* Color Picker */
+        .color-picker {
+            position: relative;
+            width: 32px;
+            height: 32px;
+        }
+
+        .color-picker__btn {
+            width: 100%;
+            height: 100%;
+            border-radius: var(--radius-md);
+            border: 2px solid var(--color-border);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .color-picker__btn:hover {
+            border-color: var(--color-text-secondary);
+            transform: scale(1.05);
+        }
+
+        .color-picker__input {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
             cursor: pointer;
         }
-		.controls button {
-			position: relative;
-			min-width: 80px;
-		}
-		.controls button.active {
-			background: var(--button-active);
-			outline: 2px solid var(--accent-color);
-			outline-offset: -2px;
-		}
-        button:hover { background: var(--button-hover); }
-        input[type="range"] { accent-color: var(--accent-color); }
-		
-        .text-input {
-            position: absolute; /* Changed from fixed to absolute */
-            background: var(--canvas-bg);
-            border: 1px solid var(--default-brush);
-            outline: none;
-            font-family: Arial;
-            padding: 2px;
-            margin: 0;
-            display: none;
-            color: var(--default-brush);
-            min-width: 100px;
-            z-index: 1000;
-            resize: none;
-            white-space: nowrap;
-            overflow: hidden;
+
+        /* Size Slider */
+        .size-control {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0 0.5rem;
         }
-        .modal-overlay {
-            position: fixed;
+
+        .size-control__slider {
+            width: 60px;
+            height: 4px;
+            -webkit-appearance: none;
+            background: var(--color-border);
+            border-radius: 2px;
+            cursor: pointer;
+        }
+
+        .size-control__slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 14px;
+            height: 14px;
+            background: var(--color-primary);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .size-control__value {
+            font-size: 0.7rem;
+            color: var(--color-text-secondary);
+            min-width: 20px;
+            text-align: center;
+        }
+
+        /* =============================================
+           Draggable Side Tools
+           ============================================= */
+        .side-tools {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            padding: 0.5rem;
+            padding-top: 2rem; /* فضا برای دستگیره */
+            background: rgba(30, 41, 59, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-lg);
+            z-index: 50;
+            transition: box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .side-tools.dragging {
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6), 0 0 0 2px var(--color-primary);
+            border-color: var(--color-primary);
+            cursor: grabbing;
+            opacity: 0.95;
+        }
+
+        /* دستگیره برای side tools */
+        .side-tools__drag-handle {
+            position: absolute;
             top: 0;
             left: 0;
             right: 0;
-            bottom: 0;
-            background: rgba(0,0,0,0.7);
-            display: none;
+            height: 1.5rem;
+            display: flex;
             align-items: center;
             justify-content: center;
-            z-index: 1000;
-            overflow-y: auto;
+            cursor: grab;
+            color: var(--color-text-tertiary);
+            border-bottom: 1px solid var(--color-border);
+            border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+            transition: all 0.15s ease;
         }
-        .modal {
-            background: var(--container-bg);
-            padding: 20px;
-            border-radius: 8px;
-            width: 90%;
-            max-width: 500px;
-            color: var(--text-color);
-            margin: 20px auto;
-        }
-		
-		.modal-buttons button {
-			flex: 1;
-			position: relative;
-		}
 
-		.modal-buttons button.active {
-			outline: 2px solid var(--accent-color);
-			box-shadow: 0 0 10px rgba(137, 137, 137, 0.3);
-		}
+        .side-tools__drag-handle:hover {
+            background: var(--color-bg-elevated);
+            color: var(--color-text-primary);
+        }
 
-		.modal-content {
-			display: none;
-		}
+        .side-tools__drag-handle:active,
+        .side-tools.dragging .side-tools__drag-handle {
+            cursor: grabbing;
+            background: var(--color-primary-light);
+            color: var(--color-primary);
+        }
 
-		.modal-content.active {
-			display: block;
-		}
+        .side-tools__drag-handle svg {
+            width: 16px;
+            height: 16px;
+            transform: rotate(90deg);
+        }
 
-		.mode-description {
-			text-align: center;
-			margin: 15px 0;
-			color: var(--accent-color);
-		}
-        
-        .modal-content {
-            display: none;
+        .side-tools .tool-btn::after {
+            bottom: auto;
+            left: calc(100% + 8px);
+            transform: none;
         }
-        
-        .modal-content.active {
-            display: block;
-        }
-        
-        .modal input[type="text"], .modal input[type="url"], .modal input[type="password"] {
-            width: calc(100% - 20px);
-            padding: 8px;
-            margin: 8px 0;
-            border: 1px solid var(--border-color);
-            border-radius: 4px;
-            background: var(--input-bg);
-            color: var(--text-color);
-        }
-        
-        .modal-buttons {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 15px;
-        }
-        
-        .input-group {
-            margin-bottom: 15px;
-        }
-        
-        .input-group label {
-            display: block;
-            margin-bottom: 5px;
-        }
-        .view-link-container {
+
+        /* Share Box */
+        .share-box {
             position: absolute;
-            top: 10px;
-            left: 10px;
-            right: 10px;
-            background: var(--container-bg);
-            padding: 8px;
-            border-radius: 4px;
+            top: 0.75rem;
+            right: 0.75rem;
             display: none;
             align-items: center;
-            gap: 8px;
-            z-index: 100;
+            gap: 0.5rem;
+            padding: 0.5rem;
+            background: rgba(30, 41, 59, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            z-index: 50;
+            max-width: min(420px, calc(100vw - 1.5rem));
+            flex-wrap: wrap;
         }
-        .view-link-container input {
-            background: var(--input-bg);
-            color: var(--text-color);
-            border: 1px solid var(--border-color);
-            padding: 8px;
-            border-radius: 4px;
+
+        .share-box--visible { display: flex; }
+        .share-box__input { flex: 1 1 100%; min-width: 0; }
+
+        .share-box__input {
             flex: 1;
-            min-width: 0;
-            font-size: 14px;
+            padding: 0.4rem 0.6rem;
+            background: var(--color-bg-secondary);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-sm);
+            color: var(--color-text-primary);
+            font-size: 0.75rem;
+            min-width: 150px;
         }
-        .view-link-container button {
-            white-space: nowrap;
-        }
-        .view-link-container button::after {
-            content: " View Link";
+
+        /* Text Input */
+        .text-input {
+            position: fixed;
+            background: white;
+            border: 2px dashed var(--color-primary);
+            outline: none;
+            font-family: Arial, sans-serif;
+            padding: 4px 8px;
+            min-width: 100px;
+            min-height: 30px;
+            resize: none;
+            z-index: 200;
             display: none;
+            border-radius: var(--radius-sm);
+            color: black;
         }
-		@media (max-width: 1600px) {
-            .view-link-container input {
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            padding: 0.4rem 0.8rem;
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 500;
+            border: none;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .btn--primary { background: var(--color-primary); color: white; }
+        .btn--primary:hover { background: var(--color-primary-hover); }
+        .btn--secondary { background: var(--color-bg-elevated); color: var(--color-text-primary); }
+        .btn--secondary:hover { background: var(--color-border); }
+        .btn--ghost { background: transparent; color: var(--color-text-secondary); }
+        .btn--ghost:hover { background: var(--color-bg-elevated); color: var(--color-text-primary); }
+        .btn--sm { padding: 0.3rem 0.6rem; font-size: 0.75rem; }
+        .btn--icon { width: 32px; height: 32px; padding: 0; }
+        .btn svg { width: 16px; height: 16px; }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 300;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.25s ease;
+        }
+
+        .modal-overlay--visible { opacity: 1; visibility: visible; }
+
+        .modal {
+            background: var(--color-bg-card);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-xl);
+            border: 1px solid var(--color-border);
+            width: 90%;
+            max-width: 420px;
+            transform: scale(0.95);
+            transition: all 0.25s ease;
+        }
+
+        .modal-overlay--visible .modal { transform: scale(1); }
+
+        .modal__header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .modal__title {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .modal__body { padding: 1.25rem; }
+
+        .modal__footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.5rem;
+            padding: 1rem 1.25rem;
+            border-top: 1px solid var(--color-border);
+        }
+
+        /* Mode Tabs */
+        .mode-tabs {
+            display: flex;
+            gap: 0.25rem;
+            margin-bottom: 1rem;
+            padding: 0.25rem;
+            background: var(--color-bg-secondary);
+            border-radius: var(--radius-lg);
+        }
+
+        .mode-tab {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            padding: 0.5rem;
+            background: transparent;
+            border: none;
+            border-radius: var(--radius-md);
+            color: var(--color-text-secondary);
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .mode-tab:hover { color: var(--color-text-primary); }
+        .mode-tab--active { background: var(--color-bg-card); color: var(--color-primary); }
+        .mode-tab svg { width: 16px; height: 16px; }
+
+        .mode-content { display: none; }
+        .mode-content--active { display: block; }
+
+        .mode-description {
+            text-align: center;
+            padding: 0.75rem;
+            background: var(--color-primary-light);
+            border-radius: var(--radius-md);
+            color: var(--color-primary);
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Form */
+        .form-group { margin-bottom: 0.75rem; }
+        .form-label { display: block; margin-bottom: 0.25rem; font-size: 0.8rem; font-weight: 500; color: var(--color-text-secondary); }
+
+        .form-input {
+            width: 100%;
+            padding: 0.5rem 0.75rem;
+            background: var(--color-bg-secondary);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            color: var(--color-text-primary);
+            font-family: inherit;
+            font-size: 0.85rem;
+            transition: all 0.15s ease;
+        }
+
+        .form-input:focus { outline: none; border-color: var(--color-primary); }
+        .form-input::placeholder { color: var(--color-text-tertiary); }
+
+        /* Toast */
+        .toast-container {
+            position: fixed;
+            bottom: 1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 400;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .toast {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.6rem 1rem;
+            background: var(--color-bg-card);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-xl);
+            border: 1px solid var(--color-border);
+            transform: translateY(50px);
+            opacity: 0;
+            transition: all 0.25s ease;
+            font-size: 0.85rem;
+        }
+
+        .toast--visible { transform: translateY(0); opacity: 1; }
+        .toast--success { border-color: var(--color-success); }
+        .toast--error { border-color: var(--color-danger); }
+
+        /* Status */
+        .status-indicator {
+            position: absolute;
+            bottom: 0.75rem;
+            left: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.4rem 0.75rem;
+            background: rgba(30, 41, 59, 0.9);
+            border-radius: 9999px;
+            font-size: 0.7rem;
+            color: var(--color-text-secondary);
+            z-index: 40;
+        }
+
+        .status-indicator__dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--color-success);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .status-indicator__dot--offline { background: var(--color-warning); animation: none; }
+        .status-indicator__dot--error { background: var(--color-danger); animation: none; }
+        .status-indicator__dot--busy { background: var(--color-warning); animation: pulse .8s ease-in-out infinite; }
+        .status-indicator { transition: opacity .35s ease, transform .35s ease; pointer-events: none; }
+        .status-indicator.status-indicator--muted { opacity: .35; transform: translateY(4px); }
+        .status-indicator.status-indicator--persistent { opacity: 1; transform: none; }
+        .status-indicator--error { border: 1px solid var(--color-danger); color: var(--color-text-primary); }
+        .viewer-actions { display: none; align-items: center; gap: .5rem; }
+        .viewer-mode .header-actions { display: flex !important; }
+        .viewer-mode #shareBtn { display: none !important; }
+        .viewer-mode .viewer-actions { display: flex; }
+        .viewer-mode .toolbar, .viewer-mode .side-tools, .viewer-mode .undo-info { display: none !important; }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Undo Info */
+        .undo-info {
+            position: absolute;
+            bottom: 0.75rem;
+            right: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 0.75rem;
+            background: rgba(30, 41, 59, 0.9);
+            border-radius: 9999px;
+            font-size: 0.7rem;
+            color: var(--color-text-secondary);
+            z-index: 40;
+        }
+
+        .undo-info__item {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .undo-info__count {
+            color: var(--color-primary);
+            font-weight: 600;
+        }
+
+        /* Shortcut Hint */
+        .shortcut-hint {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 1rem 1.5rem;
+            background: rgba(30, 41, 59, 0.95);
+            border-radius: var(--radius-lg);
+            font-size: 1rem;
+            color: var(--color-text-primary);
+            z-index: 500;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .shortcut-hint--visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .shortcut-hint__key {
+            padding: 0.25rem 0.5rem;
+            background: var(--color-bg-elevated);
+            border-radius: var(--radius-sm);
+            font-family: monospace;
+            font-size: 0.85rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header { padding-inline: 0.75rem; }
+            .canvas-area { min-height: 0; }
+            .toolbar {
+                top: auto;
+                bottom: 0.75rem;
+                max-width: calc(100% - 1.5rem);
+                overflow-x: auto;
+                /* غیرفعال کردن درگ در موبایل */
+                transform: translateX(-50%) !important;
+                left: 50% !important;
+            }
+            .toolbar__drag-handle,
+            .toolbar__reset-btn,
+            .toolbar__position-indicator {
                 display: none;
             }
-            .view-link-container button::after {
-                display: inline;
-            }
+            .side-tools { display: flex; position: fixed; z-index: 60; left: 0.75rem; top: auto; bottom: 5.25rem; transform: none; flex-direction: row; padding: 0.4rem; padding-top: 0.4rem; max-width: calc(100vw - 1.5rem); }
+            .side-tools__drag-handle { display: none; }
+            .brand__text { display: none; }
+            .undo-info { display: none; }
         }
-        @media (min-width: 768px) {
-            .view-link-container {
-                left: auto;
-                width: auto;
-                max-width: 400px;
-            }
-            .controls {
-                padding-top: 10px;
-            }
-        }
-        @media (max-width: 480px) {
-            .controls {
-                padding-top: 50px;
-            }
-            .view-link-container {
-                flex-direction: column;
-                align-items: stretch;
-            }
-            .modal {
-                margin: 10px;
-                width: calc(100% - 20px);
-            }
-        }
-		.font-size-select {
-			background: var(--button-bg);
-			color: var(--text-color);
-			border: none;
-			padding: 8px;
-			border-radius: 4px;
-			cursor: pointer;
-			display: none;
-		}
 
-		.font-size-select.active {
-			display: block;
-		}
-		
-		#themeToggle {
-			font-size: 18px;
-			padding: 6px 12px;
-		}
-		
-		#screenShareToggle {
-			font-size: 18px;
-			padding: 6px 12px;
-			position: relative;
-		}
-		
-		#screenShareToggle.active {
-			background: var(--button-active);
-			outline: 2px solid var(--accent-color);
-			outline-offset: -2px;
-		}
-		
-		.canvas-container {
-			position: relative;
-			margin: auto;
-			display: inline-block;
-		}
-		
-		#backgroundCanvas {
-			position: absolute;
-			top: 0;
-			left: 0;
-			background: var(--canvas-bg);
-			border-radius: 4px;
-			pointer-events: none;
-		}
-		
-		#canvas {
-			position: relative;
-			background: transparent;
-		}
-		
+        @media (max-width: 420px) {
+            .toolbar { gap: 0.12rem; padding: 0.35rem; padding-right: 0.4rem; }
+            .tool-btn { width: 32px; height: 32px; }
+            .size-control { gap: 0.25rem; padding-inline: 0.25rem; }
+            .size-control__slider { width: 48px; }
+            .share-box { right: 0.5rem; left: 0.5rem; max-width: none; }
+            .share-box__input { min-width: 0; }
+        }
+        @media (orientation: landscape) and (max-height: 520px) {
+            .toolbar { top: 0.35rem; }
+            .side-tools { bottom: 0.35rem; }
+            .header { height: 42px; min-height: 42px; }
+        }
+        /* Compact, touch-friendly tool docks for tablets and phones.
+           Ignore persisted desktop drag coordinates at these breakpoints. */
+        @media (max-width: 1024px) {
+            .toolbar {
+                position: fixed !important;
+                top: auto !important;
+                right: auto !important;
+                bottom: calc(8px + env(safe-area-inset-bottom)) !important;
+                left: 50% !important;
+                transform: translateX(-50%) !important;
+                width: max-content !important;
+                max-width: calc(100vw - 16px) !important;
+                min-width: 0 !important;
+                max-height: 56px;
+                min-height: 48px;
+                box-sizing: border-box;
+                flex-wrap: nowrap !important;
+                justify-content: flex-start;
+                gap: 4px;
+                padding: 6px !important;
+                overflow-x: auto !important;
+                overflow-y: hidden !important;
+                overscroll-behavior-x: contain;
+                -webkit-overflow-scrolling: touch;
+                touch-action: pan-x;
+            }
+            .toolbar > * { flex: 0 0 auto; }
+            .toolbar .tool-btn { flex: 0 0 40px; width: 40px; height: 40px; }
+            .toolbar__drag-handle,
+            .toolbar__reset-btn,
+            .toolbar__position-indicator { display: none !important; }
+
+            .side-tools {
+                position: fixed !important;
+                top: auto !important;
+                right: auto !important;
+                bottom: calc(72px + env(safe-area-inset-bottom)) !important;
+                left: 50% !important;
+                transform: translateX(-50%) !important;
+                width: max-content;
+                max-width: calc(100vw - 16px);
+                max-height: 54px;
+                box-sizing: border-box;
+                display: flex;
+                flex-direction: row !important;
+                flex-wrap: nowrap;
+                align-items: center;
+                gap: 4px;
+                padding: 6px;
+                overflow-x: auto;
+                overflow-y: hidden;
+                overscroll-behavior-x: contain;
+                -webkit-overflow-scrolling: touch;
+                touch-action: pan-x;
+            }
+            .side-tools > * { flex: 0 0 auto; }
+            .side-tools__drag-handle { display: none !important; }
+            .side-tools .tool-btn { flex: 0 0 40px; width: 40px; height: 40px; }
+            .side-tools .tool-btn::after {
+                bottom: calc(100% + 8px);
+                left: 50%;
+                transform: translateX(-50%);
+            }
+            .toolbar::-webkit-scrollbar,
+            .side-tools::-webkit-scrollbar { display: none; }
+            .toolbar,
+            .side-tools { scrollbar-width: none; }
+        }
+
+        @media (max-width: 420px) {
+            .toolbar { max-height: 52px; min-height: 48px; }
+            .side-tools { max-height: 52px; }
+        }
+
+        @media (hover: hover) {
+            .tool-btn:hover::after { opacity: 1; visibility: visible; }
+        }
+        .tool-btn:focus-visible::after { opacity: 1; visibility: visible; }
+        .tool-btn--danger { color: #f87171; }
+        .tool-btn--danger:hover { background: rgba(239, 68, 68, 0.14); color: #fca5a5; }
+        #copyLinkBtn, #newRoomBtn, #stopShareBtn { display: none; }
+        body.host-stream-mode #copyLinkBtn,
+        body.host-stream-mode #newRoomBtn,
+        body.host-stream-mode #stopShareBtn { display: flex; }
+        body.viewer-mode #copyLinkBtn,
+        body.viewer-mode #newRoomBtn,
+        body.viewer-mode #stopShareBtn { display: none !important; }
+
+        .viewer-mode #canvas { pointer-events: none; touch-action: auto; }
+        #canvas { touch-action: none; display: block; }
+        .tool-btn[aria-pressed="true"] { background: var(--color-primary-light); color: var(--color-primary); }
+        .toolbar::-webkit-scrollbar { display: none; }
+        .toolbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
 <body>
+    <div class="app">
+        <header class="header">
+            <div class="brand">
+                <div class="brand__logo">🎨</div>
+                <span class="brand__text">RemoteVM Whiteboard</span>
+            </div>
+            <div class="header-actions">
+                <div class="viewer-actions" id="viewerActions"><button class="btn btn--ghost btn--sm" type="button" id="viewerExitBtn">خروج از اتاق</button></div>
+                <button class="btn btn--primary btn--sm" type="button" id="shareBtn" aria-label="شروع یا نمایش اشتراک‌گذاری تخته">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+                        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+                    </svg>
+                    اشتراک
+                </button>
+            </div>
+        </header>
 
-	<div class="whiteboard-container">
-        <div class="controls">
-            <input type="color" id="colorPicker" value="#00FF00">
-            <input type="range" id="brushSize" min="1" max="50" value="5">
-            <button id="brush" class="active">Brush</button>
-            <button id="text" title="Click away to commit text">Text</button>
-			<select id="fontSize" class="font-size-select">
-				<option value="12">12px</option>
-				<option value="14">14px</option>
-				<option value="16">16px</option>
-				<option value="20">20px</option>
-				<option value="24">24px</option>
-				<option value="32">32px</option>
-				<option value="48">48px</option>
-				<option value="72">72px</option>
-				<option value="96">96px</option>
-			</select>
-            <button id="eraser">Eraser</button>
-            <button id="fill">Fill</button>
-            <button id="clear">Clear</button>
-            <button id="themeToggle" onclick="toggleTheme()" title="Toggle dark/light mode">🌙</button>
-            <button id="screenShareToggle" onclick="toggleScreenShare()" title="Use screen share as background">🖥️</button>
-        </div>
-        <div class="canvas-container">
-            <canvas id="backgroundCanvas"></canvas>
-            <canvas id="canvas"></canvas>
+        <main class="canvas-area" id="canvasArea">
+            <div class="share-box" id="shareBox">
+                <input type="text" class="share-box__input" id="viewLinkInput" readonly aria-label="لینک اشتراک تخته">
+                <button class="btn btn--ghost btn--icon btn--sm" id="closeShareBox" type="button" aria-label="بستن پنل لینک">✕</button>
+            </div>
+
+            <!-- Main Toolbar - Draggable -->
+            <div class="toolbar" id="mainToolbar">
+                <!-- دستگیره درگ -->
+                <div class="toolbar__drag-handle" id="toolbarDragHandle" title="برای جابجایی بکشید">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/>
+                        <circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/>
+                    </svg>
+                </div>
+                
+                <!-- نشانگر موقعیت -->
+                <div class="toolbar__position-indicator" id="toolbarPositionIndicator">X: 0, Y: 0</div>
+                
+                <!-- دکمه ریست -->
+                <button class="toolbar__reset-btn" id="toolbarResetBtn" title="بازگشت به موقعیت پیش‌فرض">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                        <path d="M3 3v5h5"/>
+                    </svg>
+                </button>
+
+                <button class="tool-btn tool-btn--active" type="button" aria-label="قلم" aria-pressed="true" data-tool="brush" data-tooltip="قلم (B)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>
+                    </svg>
+                </button>
+                <button class="tool-btn" type="button" aria-label="ابزار" aria-pressed="false" data-tool="highlighter" data-tooltip="هایلایتر (H)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 11l-6 6v3h9l3-3"/><path d="M22 12l-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/>
+                    </svg>
+                </button>
+                <button class="tool-btn" type="button" aria-label="ابزار" aria-pressed="false" data-tool="eraser" data-tooltip="پاک‌کن (E)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 20H7L3 16c-.4-.4-.4-1 0-1.4l9.6-9.6c.4-.4 1-.4 1.4 0l6.6 6.6c.4.4.4 1 0 1.4L14 20"/>
+                    </svg>
+                </button>
+
+                <div class="toolbar__divider"></div>
+
+                <button class="tool-btn" type="button" aria-label="ابزار" aria-pressed="false" data-tool="line" data-tooltip="خط (L)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="5" y1="19" x2="19" y2="5"/>
+                    </svg>
+                </button>
+                <button class="tool-btn" type="button" aria-label="ابزار" aria-pressed="false" data-tool="arrow" data-tooltip="فلش (A)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+                    </svg>
+                </button>
+                <button class="tool-btn" type="button" aria-label="ابزار" aria-pressed="false" data-tool="rectangle" data-tooltip="مستطیل (R)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="18" height="18" rx="2"/>
+                    </svg>
+                </button>
+                <button class="tool-btn" type="button" aria-label="ابزار" aria-pressed="false" data-tool="circle" data-tooltip="دایره (C)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                    </svg>
+                </button>
+
+                <div class="toolbar__divider"></div>
+
+                <button class="tool-btn" type="button" aria-label="ابزار" aria-pressed="false" data-tool="text" data-tooltip="متن (T)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/>
+                    </svg>
+                </button>
+                <button class="tool-btn" type="button" aria-label="ابزار" aria-pressed="false" data-tool="fill" data-tooltip="پر کردن (F)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M19 11l-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11z"/><path d="M5 2l5 5"/>
+                    </svg>
+                </button>
+
+                <div class="toolbar__divider"></div>
+
+                <div class="color-picker">
+                    <button class="color-picker__btn" id="colorBtn" type="button" aria-label="انتخاب رنگ" style="background: #000000;"></button>
+                    <input type="color" class="color-picker__input" id="colorInput" value="#000000">
+                </div>
+
+                <div class="size-control">
+                    <input type="range" class="size-control__slider" id="sizeSlider" min="1" max="50" value="5">
+                    <span class="size-control__value" id="sizeValue">5</span>
+                </div>
+
+                <div class="toolbar__divider"></div>
+
+                <button class="tool-btn" type="button" aria-label="واگرد" id="undoBtn" data-tooltip="برگرداندن (Ctrl+Z)" disabled>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
+                    </svg>
+                    <span class="undo-badge" id="undoBadge">0</span>
+                </button>
+                <button class="tool-btn" type="button" aria-label="ازنو" id="redoBtn" data-tooltip="دوباره (Ctrl+Y)" disabled>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/>
+                    </svg>
+                    <span class="undo-badge" id="redoBadge">0</span>
+                </button>
+                <button class="tool-btn" type="button" aria-label="پاک کردن تخته" id="clearBtn" data-tooltip="پاک کردن همه">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Side Tools - Draggable -->
+            <div class="side-tools" id="sideTools">
+                <!-- دستگیره درگ -->
+                <div class="side-tools__drag-handle" id="sideToolsDragHandle" title="برای جابجایی بکشید">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/>
+                        <circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/>
+                    </svg>
+                </div>
+                
+                <button class="tool-btn" type="button" aria-label="اشتراک صفحه" id="screenShareBtn" data-tooltip="اشتراک صفحه" title="اشتراک صفحه">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+                    </svg>
+                </button>
+                <button class="tool-btn" type="button" aria-label="دانلود تصویر" id="downloadBtn" data-tooltip="دانلود تصویر" title="دانلود تصویر">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+                    </svg>
+                </button>
+                <button class="tool-btn" type="button" aria-label="کپی لینک اشتراک" id="copyLinkBtn" data-tooltip="کپی لینک اشتراک" title="کپی لینک اشتراک">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>
+                    </svg>
+                </button>
+                <button class="tool-btn" type="button" aria-label="ساخت اتاق جدید" id="newRoomBtn" data-tooltip="اتاق جدید" title="اتاق جدید">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 5v14M5 12h14"/><path d="M20 7V4h-3"/>
+                    </svg>
+                </button>
+                <button class="tool-btn tool-btn--danger" type="button" aria-label="توقف اشتراک" id="stopShareBtn" data-tooltip="توقف اشتراک" title="توقف اشتراک">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="9"/><rect x="9" y="9" width="6" height="6" rx="1" fill="currentColor" stroke="none"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="canvas-container">
+                <div class="canvas-wrapper" id="canvasWrapper" data-tool="brush">
+                    <video id="screenShareVideo" muted playsinline aria-hidden="true"></video>
+                    <canvas id="canvas"></canvas>
+                </div>
+            </div>
+
+            <div class="status-indicator" id="statusIndicator">
+                <div class="status-indicator__dot" id="statusDot"></div>
+                <span id="statusText">آماده</span>
+            </div>
+
+            <div class="undo-info" id="undoInfo">
+                <div class="undo-info__item">
+                    <span>Undo:</span>
+                    <span class="undo-info__count" id="undoCount">0</span>
+                </div>
+                <div class="undo-info__item">
+                    <span>Redo:</span>
+                    <span class="undo-info__count" id="redoCount">0</span>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <textarea class="text-input" id="textInput"></textarea>
+
+    <div class="shortcut-hint" id="shortcutHint">
+        <span class="shortcut-hint__key" id="shortcutKey"></span>
+        <span id="shortcutAction"></span>
+    </div>
+
+    <div class="modal-overlay" id="startModal">
+        <div class="modal">
+            <div class="modal__header">
+                <h2 class="modal__title">🎨 شروع تخته whiteboard.</h2>
+            </div>
+            <div class="modal__body">
+                <div class="mode-tabs">
+                    <button class="mode-tab mode-tab--active" data-mode="stream">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/>
+                            <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/>
+                        </svg>
+                        استریم
+                    </button>
+                    <button class="mode-tab" data-mode="offline">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+                        </svg>
+                        آفلاین
+                    </button>
+                </div>
+
+                <div class="mode-content mode-content--active" id="streamMode">
+                    <div class="mode-description">استریم زنده - دیگران می‌توانند تخته شما را ببینند</div>
+                    <div class="form-group">
+                        <label class="form-label">شناسه استریم (اختیاری)</label>
+                        <input type="text" class="form-input" id="streamId" placeholder="خالی = تولید خودکار">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">نام اتاق (اختیاری)</label>
+                        <input type="text" class="form-input" id="roomName">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">رمز عبور (اختیاری)</label>
+                        <input type="password" class="form-input" id="streamPassword">
+                    </div>
+                </div>
+
+                <div class="mode-content" id="offlineMode">
+                    <div class="mode-description">حالت آفلاین - بدون استریم</div>
+                    <p style="text-align: center; color: var(--color-text-secondary); font-size: 0.85rem;">تغییرات استریم نمی‌شود.</p>
+                </div>
+            </div>
+            <div class="modal__footer">
+                <button class="btn btn--primary" id="startBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                        <polygon points="5 3 19 12 5 21 5 3"/>
+                    </svg>
+                    شروع
+                </button>
+            </div>
         </div>
     </div>
-	
-    <input type="text" class="text-input" id="textInput">
-	
-    <div class="modal-overlay">
-		<div class="modal">
-			<h3 style="text-align: center; margin-bottom: 15px;">Whiteboard Publishing Options</h3>
-			<div class="modal-buttons">
-				<button onclick="showMode('vdo')" title="Peer-to-peer encrypted streaming via VDO.Ninja">VDO.Ninja</button>
-				<button onclick="showMode('whip')" title="Stream to any WHIP-compatible service">WHIP</button>
-				<button onclick="showMode('twitch')" title="Stream directly to Twitch">Twitch</button>
-				<button onclick="showMode('playground')" title="Local drawing only - no streaming">Playground</button>
-			</div>
-			<div class="mode-description" id="modeDescription"></div>
-            
-            <div class="modal-content" id="vdo-content">
-                <div class="input-group">
-                    <label>Stream ID (optional)</label>
-                    <input type="text" id="pushId" placeholder="Leave empty for auto-generated ID">
-                </div>
-                <div class="input-group">
-                    <label>Room Name (optional if Stream ID provided)</label>
-                    <input type="text" id="roomName">
-                </div>
-                <div class="input-group">
-                    <label>Password (optional)</label>
-                    <input type="password" id="password">
-                </div>
-                <button onclick="handleVDO()">Start</button>
-            </div>
-			
-			<div class="modal-content" id="twitch-content">
-				<div class="input-group">
-					<label>Twitch Stream Token</label>
-					<input type="password" id="twitchToken" required>
-				</div>
-				<button onclick="handleTwitch()">Start</button>
-			</div>
-            
-			<div class="modal-content" id="whip-content">
-				<div class="input-group">
-					<label>WHIP URL</label>
-					<input type="url" id="whipUrl" required>
-				</div>
-				<div class="input-group">
-					<label>WHIP Token</label>
-					<input type="password" id="whipToken">
-				</div>
-				<button onclick="handleWhip()">Start</button>
-			</div>
-            
-            <div class="modal-content" id="playground-content">
-                <p>Playground mode - no publishing.</p>
-                <button onclick="handlePlayground()">Start</button>
-            </div>
-        </div>
-    </div>
-	<div class="view-link-container" title="This view-link can be shared to let others see your canvas output as a streaming video">
-		<input type="text" id="viewLink" readonly>
-		<button onclick="copyViewLink()">Copy</button>
-	</div>
-	
-<script>
-	const canvas = document.getElementById('canvas');
-	const ctx = canvas.getContext('2d', { willReadFrequently: true });
-	const backgroundCanvas = document.getElementById('backgroundCanvas');
-	const bgCtx = backgroundCanvas.getContext('2d');
-	const colorPicker = document.getElementById('colorPicker');
-	const brushSize = document.getElementById('brushSize');
-	const eraser = document.getElementById('eraser');
-	const fill = document.getElementById('fill');
-	const clear = document.getElementById('clear');
-	
-	let savedCanvasState = null;
-	let textPosition = { x: 0, y: 0 };
-	let screenShareStream = null;
-	let screenShareVideo = null;
-	let animationFrameId = null;
-	
-	// Theme management
-	function initTheme() {
-		const savedTheme = localStorage.getItem('theme');
-		const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-		
-		if (savedTheme) {
-			document.documentElement.setAttribute('data-theme', savedTheme);
-		} else {
-			// Always set an explicit theme based on system preference
-			document.documentElement.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
-		}
-		
-		updateThemeButton();
-		updateCanvasBackground();
-		updateDefaultBrushColor();
-	}
-	
-	function toggleTheme() {
-		const currentTheme = document.documentElement.getAttribute('data-theme');
-		const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-		
-		document.documentElement.setAttribute('data-theme', newTheme);
-		localStorage.setItem('theme', newTheme);
-		
-		updateThemeButton();
-		updateCanvasBackground();
-		updateDefaultBrushColor();
-	}
-	
-	function updateThemeButton() {
-		const themeToggle = document.getElementById('themeToggle');
-		const theme = document.documentElement.getAttribute('data-theme');
-		const isDark = theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches);
-		themeToggle.textContent = isDark ? '☀️' : '🌙';
-	}
-	
-	function updateCanvasBackground() {
-		// Don't update if screen share is active
-		if (screenShareStream) return;
-		
-		const theme = document.documentElement.getAttribute('data-theme');
-		const isDark = theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches);
-		const canvasColor = isDark ? '#000000' : '#ffffff';
-		
-		// Fill background canvas with new color
-		bgCtx.fillStyle = canvasColor;
-		bgCtx.fillRect(0, 0, backgroundCanvas.width, backgroundCanvas.height);
-		
-		// If user hasn't interacted, also clear the main canvas
-		if (!hasInteracted) {
-			ctx.clearRect(0, 0, canvas.width, canvas.height);
-		}
-	}
-	
-	function updateDefaultBrushColor() {
-		// Set default color to green if not already set
-		if (!lastColor || lastColor === '') {
-			const defaultColor = '#00ff00';
-			colorPicker.value = defaultColor;
-			lastColor = defaultColor;
-			if (currentMode !== 'eraser') {
-				ctx.strokeStyle = defaultColor;
-			}
-		}
-	}
-	
-	// Initialize theme on load
-	window.addEventListener('DOMContentLoaded', () => {
-		initTheme();
-		resizeCanvas();
-		// Set initial stroke color
-		ctx.strokeStyle = lastColor;
-	});
-	
-	// Screen share functionality
-	async function toggleScreenShare() {
-		const screenShareToggle = document.getElementById('screenShareToggle');
-		
-		if (screenShareStream) {
-			// Stop screen share
-			stopScreenShare();
-		} else {
-			// Start screen share
-			try {
-				screenShareStream = await navigator.mediaDevices.getDisplayMedia({
-					video: true,
-					audio: false
-				});
-				
-				screenShareToggle.classList.add('active');
-				
-				// Create video element to capture screen share
-				screenShareVideo = document.createElement('video');
-				screenShareVideo.srcObject = screenShareStream;
-				screenShareVideo.play();
-				
-				// Handle stream ending
-				screenShareStream.getVideoTracks()[0].addEventListener('ended', () => {
-					stopScreenShare();
-				});
-				
-				// Start drawing screen share to background canvas
-				drawScreenShare();
-				
-			} catch (err) {
-				console.error('Error starting screen share:', err);
-				if (err.name === 'NotAllowedError') {
-					// User cancelled the screen share dialog
-				}
-			}
-		}
-	}
-	
-	function stopScreenShare() {
-		const screenShareToggle = document.getElementById('screenShareToggle');
-		screenShareToggle.classList.remove('active');
-		
-		if (screenShareStream) {
-			screenShareStream.getTracks().forEach(track => track.stop());
-			screenShareStream = null;
-		}
-		
-		if (screenShareVideo) {
-			screenShareVideo.pause();
-			screenShareVideo = null;
-		}
-		
-		if (animationFrameId) {
-			cancelAnimationFrame(animationFrameId);
-			animationFrameId = null;
-		}
-		
-		// Restore solid color background
-		updateCanvasBackground();
-	}
-	
-	function drawScreenShare() {
-		if (!screenShareVideo || !screenShareStream) return;
-		
-		// Wait for video to be ready
-		if (screenShareVideo.videoWidth === 0 || screenShareVideo.videoHeight === 0) {
-			animationFrameId = requestAnimationFrame(drawScreenShare);
-			return;
-		}
-		
-		// Calculate how to fit the video
-		const videoAspect = screenShareVideo.videoWidth / screenShareVideo.videoHeight;
-		const canvasAspect = backgroundCanvas.width / backgroundCanvas.height;
-		
-		let drawWidth, drawHeight, offsetX = 0, offsetY = 0;
-		
-		// Use contain fit (show entire screen share, may have letterboxing)
-		if (videoAspect > canvasAspect) {
-			// Video is wider than canvas
-			drawWidth = backgroundCanvas.width;
-			drawHeight = backgroundCanvas.width / videoAspect;
-			offsetY = (backgroundCanvas.height - drawHeight) / 2;
-		} else {
-			// Video is taller than canvas
-			drawHeight = backgroundCanvas.height;
-			drawWidth = backgroundCanvas.height * videoAspect;
-			offsetX = (backgroundCanvas.width - drawWidth) / 2;
-		}
-		
-		// Clear and fill background
-		bgCtx.fillStyle = '#000000';
-		bgCtx.fillRect(0, 0, backgroundCanvas.width, backgroundCanvas.height);
-		
-		// Draw video
-		bgCtx.drawImage(screenShareVideo, offsetX, offsetY, drawWidth, drawHeight);
-		
-		// Continue drawing
-		animationFrameId = requestAnimationFrame(drawScreenShare);
-	}
-		
-	function createAndAppendIframe(config) {
-        if (config.mode === 'playground') return null;
-        
-        let url = new URL("./index.html", window.location.href);
-        
-        if (config.mode === 'vdo') {
-            if (config.room) url.searchParams.set("room", config.room);
-            if (config.push) url.searchParams.set("push", config.push);
-            if (config.password) url.searchParams.set("password", config.password);
-        } else if (config.mode === 'whip') {
-            url.searchParams.set("whippush", config.whipUrl);
-            if (config.whipToken) url.searchParams.set("whippushtoken", config.whipToken);
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        'use strict';
+
+        /* =============================================
+           Configuration
+           ============================================= */
+        const CONFIG = {
+            SERVER_URL: 'https://live.remotevm.ir',
+            MAX_UNDO: 100,
+            ASPECT_RATIO: 16 / 9,
+            UNDO_DEBOUNCE: 300,
+            SHORTCUT_HINT_DURATION: 800,
+            TOOLBAR_STORAGE_KEY: 'wb_toolbar_pos',
+            SIDE_TOOLS_STORAGE_KEY: 'wb_side_tools_pos'
+        };
+
+        /* =============================================
+           Draggable Manager - مدیریت جابجایی نوار ابزار
+           ============================================= */
+        class DraggableManager {
+            constructor(element, handle, options = {}) {
+                this.element = element;
+                this.handle = handle;
+                this.options = {
+                    storageKey: options.storageKey || null,
+                    onDragStart: options.onDragStart || null,
+                    onDrag: options.onDrag || null,
+                    onDragEnd: options.onDragEnd || null,
+                    boundary: options.boundary || null,
+                    defaultPosition: options.defaultPosition || null,
+                    positionIndicator: options.positionIndicator || null,
+                    resetButton: options.resetButton || null
+                };
+                
+                this.isDragging = false;
+                this.startX = 0;
+                this.startY = 0;
+                this.initialX = 0;
+                this.initialY = 0;
+                this.currentX = 0;
+                this.currentY = 0;
+                this.hasMoved = false;
+                
+                this.init();
+            }
+
+            init() {
+                // Load saved position
+                this.loadPosition();
+                
+                // Bind events
+                this.handle.addEventListener('mousedown', this.onMouseDown.bind(this));
+                this.handle.addEventListener('touchstart', this.onTouchStart.bind(this), { passive: false });
+                
+                document.addEventListener('mousemove', this.onMouseMove.bind(this));
+                document.addEventListener('mouseup', this.onMouseUp.bind(this));
+                document.addEventListener('touchmove', this.onTouchMove.bind(this), { passive: false });
+                document.addEventListener('touchend', this.onTouchEnd.bind(this));
+                
+                // Reset button
+                if (this.options.resetButton) {
+                    this.options.resetButton.addEventListener('click', () => this.resetPosition());
+                    this.updateResetButtonVisibility();
+                }
+                
+                
+                // Window resize
+                window.addEventListener('resize', () => this.constrainToBoundary());
+            }
+
+            loadPosition() {
+                if (!this.options.storageKey) return;
+                
+                try {
+                    const saved = localStorage.getItem(this.options.storageKey);
+                    if (saved) {
+                        const pos = JSON.parse(saved);
+                        this.setPosition(pos.x, pos.y);
+                        this.hasMoved = true;
+                    }
+                } catch (e) {
+                    console.warn('Failed to load toolbar position:', e);
+                }
+            }
+
+            savePosition() {
+                if (!this.options.storageKey) return;
+                
+                try {
+                    localStorage.setItem(this.options.storageKey, JSON.stringify({
+                        x: this.currentX,
+                        y: this.currentY
+                    }));
+                } catch (e) {
+                    console.warn('Failed to save toolbar position:', e);
+                }
+            }
+
+            setPosition(x, y) {
+                this.currentX = x;
+                this.currentY = y;
+                
+                // Remove default transform
+                this.element.style.transform = 'none';
+                this.element.style.left = `${x}px`;
+                this.element.style.top = `${y}px`;
+                
+                this.constrainToBoundary();
+            }
+
+            getPosition() {
+                const rect = this.element.getBoundingClientRect();
+                return { x: rect.left, y: rect.top };
+            }
+
+            constrainToBoundary() {
+                const boundary = this.options.boundary 
+                    ? document.querySelector(this.options.boundary) 
+                    : document.body;
+                
+                const boundaryRect = boundary.getBoundingClientRect();
+                const elementRect = this.element.getBoundingClientRect();
+                
+                let x = this.currentX;
+                let y = this.currentY;
+                
+                // Constrain X
+                if (x < boundaryRect.left) x = boundaryRect.left;
+                if (x + elementRect.width > boundaryRect.right) {
+                    x = boundaryRect.right - elementRect.width;
+                }
+                
+                // Constrain Y
+                if (y < boundaryRect.top) y = boundaryRect.top;
+                if (y + elementRect.height > boundaryRect.bottom) {
+                    y = boundaryRect.bottom - elementRect.height;
+                }
+                
+                if (x !== this.currentX || y !== this.currentY) {
+                    this.currentX = x;
+                    this.currentY = y;
+                    this.element.style.left = `${x}px`;
+                    this.element.style.top = `${y}px`;
+                }
+            }
+
+            onMouseDown(e) {
+                if (e.button !== 0) return; // Only left click
+                e.preventDefault();
+                this.startDrag(e.clientX, e.clientY);
+            }
+
+            onTouchStart(e) {
+                if (e.touches.length !== 1) return;
+                e.preventDefault();
+                const touch = e.touches[0];
+                this.startDrag(touch.clientX, touch.clientY);
+            }
+
+            startDrag(clientX, clientY) {
+                this.isDragging = true;
+                
+                // Get current position
+                const rect = this.element.getBoundingClientRect();
+                this.initialX = rect.left;
+                this.initialY = rect.top;
+                this.currentX = rect.left;
+                this.currentY = rect.top;
+                
+                // Remove transform and set position
+                this.element.style.transform = 'none';
+                this.element.style.left = `${this.currentX}px`;
+                this.element.style.top = `${this.currentY}px`;
+                
+                this.startX = clientX;
+                this.startY = clientY;
+                
+                this.element.classList.add('dragging');
+                
+                if (this.options.onDragStart) {
+                    this.options.onDragStart({ x: this.currentX, y: this.currentY });
+                }
+            }
+
+            onMouseMove(e) {
+                if (!this.isDragging) return;
+                e.preventDefault();
+                this.drag(e.clientX, e.clientY);
+            }
+
+            onTouchMove(e) {
+                if (!this.isDragging) return;
+                if (e.touches.length !== 1) return;
+                e.preventDefault();
+                const touch = e.touches[0];
+                this.drag(touch.clientX, touch.clientY);
+            }
+
+            drag(clientX, clientY) {
+                const deltaX = clientX - this.startX;
+                const deltaY = clientY - this.startY;
+                
+                this.currentX = this.initialX + deltaX;
+                this.currentY = this.initialY + deltaY;
+                
+                this.constrainToBoundary();
+                
+                this.element.style.left = `${this.currentX}px`;
+                this.element.style.top = `${this.currentY}px`;
+                
+                // Update position indicator
+                if (this.options.positionIndicator) {
+                    this.options.positionIndicator.textContent = `X: ${Math.round(this.currentX)}, Y: ${Math.round(this.currentY)}`;
+                }
+                
+                if (this.options.onDrag) {
+                    this.options.onDrag({ x: this.currentX, y: this.currentY });
+                }
+            }
+
+            onMouseUp() {
+                if (!this.isDragging) return;
+                this.endDrag();
+            }
+
+            onTouchEnd() {
+                if (!this.isDragging) return;
+                this.endDrag();
+            }
+
+            endDrag() {
+                this.isDragging = false;
+                this.element.classList.remove('dragging');
+                
+                // Check if actually moved
+                const moved = Math.abs(this.currentX - this.initialX) > 5 || 
+                             Math.abs(this.currentY - this.initialY) > 5;
+                
+                if (moved) {
+                    this.hasMoved = true;
+                    this.savePosition();
+                    this.updateResetButtonVisibility();
+                }
+                
+                if (this.options.onDragEnd) {
+                    this.options.onDragEnd({ x: this.currentX, y: this.currentY, moved });
+                }
+            }
+
+            resetPosition() {
+                this.hasMoved = false;
+                this.currentX = 0;
+                this.currentY = 0;
+                
+                // Reset to default CSS
+                this.element.style.transform = '';
+                this.element.style.left = '';
+                this.element.style.top = '';
+                
+                // Clear storage
+                if (this.options.storageKey) {
+                    localStorage.removeItem(this.options.storageKey);
+                }
+                
+                this.updateResetButtonVisibility();
+                
+                showToast('موقعیت نوار ابزار بازنشانی شد');
+            }
+
+            updateResetButtonVisibility() {
+                if (this.options.resetButton) {
+                    this.options.resetButton.classList.toggle('visible', this.hasMoved);
+                }
+            }
         }
-        
-        url.searchParams.set("framegrab", "");
-        url.searchParams.set("view", "");
-	
-        const iframe = document.createElement("iframe");
-        iframe.style.width = "0";
-        iframe.style.height = "0";
-        iframe.src = url.toString()+window.location.search.replace("&","?");
-		
-		iframe.onload = function(){
-			setTimeout(function(){
-				startStreaming();
-			},100);
-		}
-        document.body.appendChild(iframe);
-        
-        return iframe;
-    }
 
-    function generatePushId() {
-        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-        return Array.from({length: 8}, () => chars[Math.floor(Math.random() * chars.length)]).join('');
-    }
+        /* =============================================
+           History Manager
+           ============================================= */
+        class HistoryManager {
+            constructor(canvas, maxSteps = 100) {
+                this.canvas = canvas;
+                this.ctx = canvas.getContext('2d');
+                this.maxSteps = maxSteps;
+                this.undoStack = [];
+                this.redoStack = [];
+                this.lastSaveTime = 0;
+                this.pendingSave = null;
+                this.isDrawing = false;
+                this.onUpdate = null;
+            }
 
-	function showMode(mode) {
-		document.querySelectorAll('.modal-content').forEach(el => el.classList.remove('active'));
-		document.querySelectorAll('.modal-buttons button').forEach(btn => btn.classList.remove('active'));
-		document.getElementById(`${mode}-content`).classList.add('active');
-		document.querySelector(`button[onclick="showMode('${mode}')"]`).classList.add('active');
-		
-		const descriptions = {
-			'vdo': 'Stream securely peer-to-peer using VDO.Ninja',
-			'whip': 'Stream to any WHIP-compatible service',
-			'twitch': 'Stream directly to your Twitch channel',
-			'playground': 'Local drawing mode - no streaming'
-		};
-		localStorage.setItem('lastMode', mode);
-		document.getElementById('modeDescription').textContent = descriptions[mode];
-	}
+            saveState(force = false) {
+                const now = Date.now();
+                
+                if (this.isDrawing && !force) {
+                    this.pendingSave = true;
+                    return;
+                }
 
-	function handleTwitch() {
-		const twitchToken = document.getElementById('twitchToken').value;
-		if (!twitchToken) {
-			alert('Twitch Stream Token is required');
-			return;
-		}
-		
-		localStorage.setItem('lastTwitchToken', twitchToken);
-		
-		const config = {
-			mode: 'whip',
-			whipUrl: 'https://twitch.vdo.ninja',
-			whipToken: twitchToken
-		};
-		
-		window.iframe = createAndAppendIframe(config);
-		document.querySelector('.modal-overlay').style.display = 'none';
-		setTimeout(function(){startStreaming();},1000);
-	}
+                if (!force && now - this.lastSaveTime < CONFIG.UNDO_DEBOUNCE) {
+                    if (this.pendingSave === null) {
+                        this.pendingSave = setTimeout(() => {
+                            this.pendingSave = null;
+                            this.saveState(true);
+                        }, CONFIG.UNDO_DEBOUNCE);
+                    }
+                    return;
+                }
 
-    function handleVDO() {
-		const push = document.getElementById('pushId').value || generatePushId();
-		const room = document.getElementById('roomName').value;
-		const password = document.getElementById('password').value;
-		
-		if (!push && !room) {
-			alert('Either Stream ID or Room Name is required');
-			return;
-		}
-		
-		// Save values to localStorage
-		localStorage.setItem('lastPushId', push);
-		if (room) localStorage.setItem('lastRoomName', room);
-		if (password) localStorage.setItem('lastPassword', password);
-		
-		const config = {
-			mode: 'vdo',
-			push,
-			room,
-			password
-		};
+                if (this.pendingSave && typeof this.pendingSave === 'number') {
+                    clearTimeout(this.pendingSave);
+                }
+                this.pendingSave = null;
 
-		const viewUrl = new URL("./", window.location.href);
-		if (push) viewUrl.searchParams.set("view", push);
-		if (room) viewUrl.searchParams.set("room", room);
-		if (config.push && config.room) viewUrl.searchParams.set("solo", "")
-		if (password) viewUrl.searchParams.set("password", password);
-		
-		document.getElementById('viewLink').value = viewUrl.toString()+"&sharperscreen";
-		document.querySelector('.view-link-container').style.display = 'flex';
-		
-		window.iframe = createAndAppendIframe(config);
-		document.querySelector('.modal-overlay').style.display = 'none';
-	}
-	
-	function copyViewLink() {
-		const viewLink = document.getElementById('viewLink');
-		if (window.innerWidth <= 1600) {
-			// Create temporary input for copying when main input is hidden
-			const tempInput = document.createElement('input');
-			tempInput.value = viewLink.value;
-			document.body.appendChild(tempInput);
-			tempInput.select();
-			document.execCommand('copy');
-			document.body.removeChild(tempInput);
-		} else {
-			viewLink.select();
-			document.execCommand('copy');
-		}
-	}
+                const imageData = this.ctx.getImageData(0, 0, this.canvas.width, this.canvas.height);
+                
+                if (this.undoStack.length > 0) {
+                    const lastState = this.undoStack[this.undoStack.length - 1];
+                    if (this.compareImageData(imageData, lastState)) {
+                        return;
+                    }
+                }
 
-	function handleWhip() {
-		const whipUrl = document.getElementById('whipUrl').value;
-		const whipToken = document.getElementById('whipToken').value;
-		
-		if (!whipUrl) {
-			alert('WHIP URL is required');
-			return;
-		}
-		
-		localStorage.setItem('lastWhipUrl', whipUrl);
-		if (whipToken) localStorage.setItem('lastWhipToken', whipToken);
-		
-		const config = {
-			mode: 'whip',
-			whipUrl,
-			whipToken
-		};
-		
-		window.iframe = createAndAppendIframe(config);
-		document.querySelector('.modal-overlay').style.display = 'none';
-		setTimeout(function(){startStreaming();},1000);
-	}
+                this.undoStack.push(imageData);
+                
+                if (this.undoStack.length > this.maxSteps) {
+                    this.undoStack.shift();
+                }
 
-    function handlePlayground() {
-        window.iframe = null;
-        document.querySelector('.modal-overlay').style.display = 'none';
-    }
+                this.redoStack = [];
+                this.lastSaveTime = now;
+                this.notifyUpdate();
+            }
 
-    // Show modal on load instead of creating iframe immediately
-	window.addEventListener('load', () => {
-		if (window.location.search){
-			const getUrlParams = () => Object.fromEntries(new URLSearchParams(window.location.search));
-			const params = getUrlParams();
-			const room = params.room || params.r || false;
-			const push = params.push || params.id || params.permaid || false;
-			const password = params.password || params.p || params.pw || false;
-			const whipUrl = params.whip || params.whipout || params.whippush || false;
-			const whipToken = params.whippushtoken || params.whipouttoken || params.whiptoken || params.token || false;
-			
-			if (room || push){
-				const config = {
-					mode: 'vdo',
-					push,
-					room,
-					password
-				};
-				
-				// Store these values from URL parameters
-				if (push) localStorage.setItem('lastPushId', push);
-				if (room) localStorage.setItem('lastRoomName', room);
-				if (password) localStorage.setItem('lastPassword', password);
-				
-				createAndAppendIframe(config);
-				
-				return;
-			} else if (whipUrl){
-				const config = {
-					mode: 'whip',
-					whipUrl,
-					whipToken
-				};
-				createAndAppendIframe(config);
-				return
-			}
-		}
-		
-		// Load saved credentials
-		const lastWhipUrl = localStorage.getItem('lastWhipUrl');
-		const lastWhipToken = localStorage.getItem('lastWhipToken');
-		const lastTwitchToken = localStorage.getItem('lastTwitchToken');
-		const lastRoomName = localStorage.getItem('lastRoomName');
-		const lastPushId = localStorage.getItem('lastPushId');
-		const lastPassword = localStorage.getItem('lastPassword');
-		
-		if (lastWhipUrl) document.getElementById('whipUrl').value = lastWhipUrl;
-		if (lastWhipToken) document.getElementById('whipToken').value = lastWhipToken;
-		if (lastTwitchToken) document.getElementById('twitchToken').value = lastTwitchToken;
-		if (lastRoomName) document.getElementById('roomName').value = lastRoomName;
-		if (lastPushId) document.getElementById('pushId').value = lastPushId;
-		if (lastPassword) document.getElementById('password').value = lastPassword;
-		
-		document.querySelector('.modal-overlay').style.display = 'flex';
-		
-		// Load last used mode if available
-		const lastMode = localStorage.getItem('lastMode');
-		showMode(lastMode || 'vdo');
-	});
-	
-	let frameGenerator;
-	let useMediaTrackProcessor = true;
+            compareImageData(a, b) {
+                if (a.width !== b.width || a.height !== b.height) return false;
+                const sampleSize = 1000;
+                const step = Math.floor(a.data.length / sampleSize);
+                for (let i = 0; i < a.data.length; i += step) {
+                    if (a.data[i] !== b.data[i]) return false;
+                }
+                return true;
+            }
 
-	function resizeCanvas() {
-		const container = document.querySelector('.whiteboard-container');
-		const maxWidth = container.clientWidth - 20;
-		const maxHeight = container.clientHeight - 100;
-		const aspectRatio = 16/9;
-		
-		let width = maxWidth;
-		let height = width / aspectRatio;
-		
-		if (height > maxHeight) {
-			height = maxHeight;
-			width = height * aspectRatio;
-		}
-		
-		// Set dimensions for both canvases
-		const finalWidth = useMediaTrackProcessor ? Math.min(1920, Math.max(1280, width)) : 1280;
-		const finalHeight = finalWidth * 9/16;
-		
-		// Size the container
-		const canvasContainer = document.querySelector('.canvas-container');
-		canvasContainer.style.width = finalWidth + 'px';
-		canvasContainer.style.height = finalHeight + 'px';
-		
-		// Size both canvases
-		canvas.width = finalWidth;
-		canvas.height = finalHeight;
-		backgroundCanvas.width = finalWidth;
-		backgroundCanvas.height = finalHeight;
-		
-		// Update composite canvas size if it exists
-		if (compositeCanvas) {
-			compositeCanvas.width = finalWidth;
-			compositeCanvas.height = finalHeight;
-		}
-		
-		// Clear main canvas (it should be transparent)
-		ctx.clearRect(0, 0, canvas.width, canvas.height);
-		
-		// Update background
-		updateCanvasBackground();
-	}
+            startDrawing() {
+                this.isDrawing = true;
+                this.saveState(true);
+            }
 
-	//window.addEventListener('resize', resizeCanvas);
-	// Don't call resizeCanvas here - wait for theme to be initialized
-	//resizeCanvas();
+            stopDrawing() {
+                this.isDrawing = false;
+                if (this.pendingSave === true) {
+                    this.pendingSave = null;
+                    this.saveState(true);
+                }
+            }
 
-	let isDrawing = false;
-	let lastColor = '#00ff00';
-	let hasInteracted = false; // Track if user has drawn on canvas
-	
-	let currentMode = 'brush';
-	const brush = document.getElementById('brush');
-	const text = document.getElementById('text');
-	const modes = {brush, eraser, fill, text};
-	const textInput = document.getElementById('textInput');
+            undo() {
+                if (this.undoStack.length === 0) return false;
+                const currentState = this.ctx.getImageData(0, 0, this.canvas.width, this.canvas.height);
+                this.redoStack.push(currentState);
+                const previousState = this.undoStack.pop();
+                this.ctx.putImageData(previousState, 0, 0);
+                this.notifyUpdate();
+                return true;
+            }
 
-	const fontSize = document.getElementById('fontSize');
+            redo() {
+                if (this.redoStack.length === 0) return false;
+                const currentState = this.ctx.getImageData(0, 0, this.canvas.width, this.canvas.height);
+                this.undoStack.push(currentState);
+                const nextState = this.redoStack.pop();
+                this.ctx.putImageData(nextState, 0, 0);
+                this.notifyUpdate();
+                return true;
+            }
 
-	function setMode(mode) {
-		currentMode = mode;
-		Object.values(modes).forEach(btn => btn.classList.remove('active'));
-		modes[mode].classList.add('active');
-		if (mode === 'eraser') {
-			ctx.globalCompositeOperation = 'destination-out';
-		} else {
-			ctx.globalCompositeOperation = 'source-over';
-			ctx.strokeStyle = lastColor;
-		}
-		canvas.style.cursor = mode === 'text' ? 'text' : 'crosshair';
-		fontSize.classList.toggle('active', mode === 'text');
-		
-		if (mode !== 'text') {
-			savedCanvasState = null;
-			commitText();
-		}
-	}
-	
-	function commitText() {
-		if (textInput.value && savedCanvasState) {
-			// The final text is already drawn on the canvas
-			hasInteracted = true; // Mark canvas as interacted
-			savedCanvasState = null;
-		}
-		textInput.value = '';
-		textInput.style.display = 'none';
-	}
+            clear() {
+                this.undoStack = [];
+                this.redoStack = [];
+                this.notifyUpdate();
+            }
 
-	brush.addEventListener('click', () => setMode('brush'));
-	eraser.addEventListener('click', () => setMode('eraser'));
-	fill.addEventListener('click', () => setMode('fill'));
-	text.addEventListener('click', () => setMode('text'));
-	document.addEventListener('blur', commitText);
-	
-	textInput.addEventListener('keydown', (e) => {
-		e.stopPropagation();
-		if (e.key === 'Enter') {
-			commitText();
-		} else if (e.key === 'Escape') {
-			textInput.value = '';
-			textInput.style.display = 'none';
-		}
-	});
+            get undoCount() { return this.undoStack.length; }
+            get redoCount() { return this.redoStack.length; }
+            get canUndo() { return this.undoStack.length > 0; }
+            get canRedo() { return this.redoStack.length > 0; }
 
-	document.addEventListener('mousedown', (e) => {
-		if (e.target !== textInput && e.target !== canvas && textInput.style.display === 'block') {
-			commitText();
-		}
-	});
+            notifyUpdate() {
+                if (this.onUpdate) {
+                    this.onUpdate({
+                        canUndo: this.canUndo,
+                        canRedo: this.canRedo,
+                        undoCount: this.undoCount,
+                        redoCount: this.redoCount
+                    });
+                }
+            }
+        }
 
-	canvas.addEventListener('mousedown', (e) => {
-		if (currentMode === 'text') {
-			commitText();
-			
-			const rect = canvas.getBoundingClientRect();
-			const canvasX = e.clientX - rect.left;
-			const canvasY = e.clientY - rect.top;
-			
-			// Save canvas state and text position
-			savedCanvasState = ctx.getImageData(0, 0, canvas.width, canvas.height);
-			textPosition.x = (canvasX * (canvas.width / rect.width));
-			textPosition.y = (canvasY * (canvas.height / rect.height));
-			
-			textInput.style.display = 'block';
-			textInput.style.left = (rect.left + canvasX) + 'px';
-			textInput.style.top = (rect.top + canvasY) + 'px';
-			textInput.style.color = lastColor;
-			textInput.style.fontSize = fontSize.value + 'px';
-			textInput.value = '';
-			textInput.focus();
-			e.preventDefault();
-		}
+        /* =============================================
+           State
+           ============================================= */
+        const State = {
+            tool: 'brush',
+            color: '#000000',
+            size: 5,
+            isDrawing: false,
+            lastPoint: null,
+            isStreaming: false,
+            streamConfig: null,
+            savedState: null,
+            shapeStart: null,
+            textPos: { x: 0, y: 0 },
+            screenShare: null,
+            screenImage: null,
+            isViewer: false,
+            currentPath: [],
+            sharedHistory: [],
+            sharedRedo: [],
+            sharedSnapshot: null,
+            connectedPeers: new Set(),
+            statusTimer: null,
+            startPending: false,
+            syncVersion: 0,
+            lastAppliedSyncVersion: 0,
+            pendingSnapshotVersion: 0,
+            isApplyingSnapshot: false,
+            pendingRemoteOperations: []
+        };
 
-		const rect = canvas.getBoundingClientRect();
-		const x = (e.clientX - rect.left) * (canvas.width / rect.width);
-		const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+        /* =============================================
+           DOM
+           ============================================= */
+        const $ = (s) => document.querySelector(s);
+        const $$ = (s) => document.querySelectorAll(s);
 
-		if (currentMode === 'fill') {
-			floodFill(Math.floor(x), Math.floor(y), lastColor);
-			return;
-		}
+        const canvas = $('#canvas');
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        const canvasWrapper = $('#canvasWrapper');
+        const textInput = $('#textInput');
 
-		isDrawing = true;
-		hasInteracted = true; // Mark canvas as interacted
-		ctx.beginPath();
-		ctx.moveTo(x, y);
-	});
-	
-	textInput.addEventListener('input', () => {
-		if (!savedCanvasState) return;
-		
-		// Restore the saved canvas state
-		ctx.putImageData(savedCanvasState, 0, 0);
-		
-		if (textInput.value) {
-			const scaleFactor = canvas.width / canvas.getBoundingClientRect().width;
-			const adjustedFontSize = Math.floor(parseInt(fontSize.value) * scaleFactor);
-			
-			ctx.font = `${adjustedFontSize}px Arial`;
-			ctx.fillStyle = lastColor;
-			ctx.textBaseline = 'top';
-			ctx.fillText(textInput.value, textPosition.x, textPosition.y);
-		}
-	});
+        let history;
+        let mainToolbarDrag;
+        let sideToolsDrag;
+        let streamIframe = null;
+        let streamMessageHandler = null;
+        const VDO_ORIGIN = "https://vdo.ninja";
+        const MAX_SHARED_HISTORY = 500;
 
+        /* =============================================
+           Canvas Setup
+           ============================================= */
+        function resizeCanvas() {
+            const container = $('.canvas-container');
+            const maxW = container.clientWidth - 16;
+            const maxH = container.clientHeight - 16;
+            
+            let w = maxW;
+            let h = w / CONFIG.ASPECT_RATIO;
+            
+            if (h > maxH) {
+                h = maxH;
+                w = h * CONFIG.ASPECT_RATIO;
+            }
+            
+            const scale = Math.max(1, window.devicePixelRatio || 1);
+            const internalW = Math.min(1920, w * scale);
+            const internalH = internalW / CONFIG.ASPECT_RATIO;
+            
+            canvas.width = internalW;
+            canvas.height = internalH;
+            canvas.style.width = `${w}px`;
+            canvas.style.height = `${h}px`;
+            
+            clearCanvas();
+        }
 
-	function floodFill(startX, startY, fillColor) {
-		hasInteracted = true; // Mark canvas as interacted
-		const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-		const pixels = imageData.data;
-		
-		const startPos = (startY * canvas.width + startX) * 4;
-		const startR = pixels[startPos];
-		const startG = pixels[startPos + 1];
-		const startB = pixels[startPos + 2];
-		
-		const fillR = parseInt(fillColor.slice(1,3), 16);
-		const fillG = parseInt(fillColor.slice(3,5), 16);
-		const fillB = parseInt(fillColor.slice(5,7), 16);
+        function clearCanvas() { ctx.clearRect(0, 0, canvas.width, canvas.height); }
 
-		if (startR === fillR && startG === fillG && startB === fillB) return;
+        /* =============================================
+           UI Updates
+           ============================================= */
+        function updateStatus(message, success = false, options = {}) {
+            const indicator = $("#statusIndicator"), dot = $("#statusDot"), text = $("#statusText");
+            if (!indicator || !dot || !text) return;
+            clearTimeout(State.statusTimer);
+            text.textContent = message;
+            dot.classList.toggle("status-indicator__dot--offline", !success && !options.error && !options.busy);
+            dot.classList.toggle("status-indicator__dot--error", !!options.error);
+            dot.classList.toggle("status-indicator__dot--busy", !!options.busy);
+            indicator.classList.toggle("status-indicator--error", !!options.error);
+            indicator.classList.add("status-indicator--persistent");
+            indicator.classList.remove("status-indicator--muted");
+            if (options.transient) State.statusTimer = setTimeout(() => indicator.classList.add("status-indicator--muted"), options.duration || 3200);
+        }
 
-		const stack = [[startX, startY]];
-		
-		while(stack.length) {
-			const [x, y] = stack.pop();
-			const pos = (y * canvas.width + x) * 4;
+        function updateUndoRedoUI(info) {
+            $('#undoBtn').disabled = !info.canUndo;
+            $('#redoBtn').disabled = !info.canRedo;
+            $('#undoBadge').textContent = info.undoCount;
+            $('#redoBadge').textContent = info.redoCount;
+            $('#undoBadge').classList.toggle('visible', info.undoCount > 0);
+            $('#redoBadge').classList.toggle('visible', info.redoCount > 0);
+            $('#undoCount').textContent = info.undoCount;
+            $('#redoCount').textContent = info.redoCount;
+        }
 
-			if (x < 0 || x >= canvas.width || y < 0 || y >= canvas.height) continue;
-			if (pixels[pos] !== startR || pixels[pos + 1] !== startG || pixels[pos + 2] !== startB) continue;
+        function showShortcutHint(key, action) {
+            const hint = $('#shortcutHint');
+            $('#shortcutKey').textContent = key;
+            $('#shortcutAction').textContent = action;
+            hint.classList.add('shortcut-hint--visible');
+            clearTimeout(hint.hideTimeout);
+            hint.hideTimeout = setTimeout(() => {
+                hint.classList.remove('shortcut-hint--visible');
+            }, CONFIG.SHORTCUT_HINT_DURATION);
+        }
 
-			pixels[pos] = fillR;
-			pixels[pos + 1] = fillG;
-			pixels[pos + 2] = fillB;
-			pixels[pos + 3] = 255;
+        /* =============================================
+           Drawing Functions
+           ============================================= */
+        function getPoint(e) {
+            const rect = canvas.getBoundingClientRect();
+            const x = e.touches ? e.touches[0].clientX : e.clientX;
+            const y = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: (x - rect.left) * (canvas.width / rect.width),
+                y: (y - rect.top) * (canvas.height / rect.height)
+            };
+        }
 
-			stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
-		}
-		
-		ctx.putImageData(imageData, 0, 0);
-	}
+        function startDraw(e) {
+            if (State.isViewer) return;
+            const p = getPoint(e);
+            
+            if (State.tool === 'text') {
+                commitText();
+                const rect = canvas.getBoundingClientRect();
+                const cx = e.touches ? e.touches[0].clientX : e.clientX;
+                const cy = e.touches ? e.touches[0].clientY : e.clientY;
+                State.savedState = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                State.textPos = p;
+                textInput.style.display = 'block';
+                textInput.style.left = `${cx}px`;
+                textInput.style.top = `${cy}px`;
+                textInput.style.color = State.color;
+                textInput.style.fontSize = `${State.size * 2}px`;
+                textInput.value = '';
+                textInput.focus();
+                return;
+            }
+            
+            if (State.tool === 'fill') {
+                history.saveState(true);
+                floodFill(Math.floor(p.x), Math.floor(p.y), State.color);
+                history.saveState(true);
+                publishOperation({ kind: "fill", x: p.x / canvas.width, y: p.y / canvas.height, color: State.color });
+                return;
+            }
+            
+            if (['line', 'arrow', 'rectangle', 'circle'].includes(State.tool)) {
+                State.savedState = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                State.shapeStart = p;
+            }
+            
+            history.startDrawing();
+            State.isDrawing = true;
+            State.lastPoint = p;
+            State.currentPath = [normalizePoint(p)];
+            draw(p, p);
+        }
 
-	function draw(e) {
-		if (!isDrawing) return;
-		const rect = canvas.getBoundingClientRect();
-		const x = (e.clientX - rect.left) * (canvas.width / rect.width);
-		const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+        function continueDraw(e) {
+            if (!State.isDrawing) return;
+            const p = getPoint(e);
+            
+            if (['line', 'arrow', 'rectangle', 'circle'].includes(State.tool)) {
+                ctx.putImageData(State.savedState, 0, 0);
+                State.lastPoint = p;
+                drawShape(State.shapeStart, p);
+            } else {
+                draw(State.lastPoint, p);
+                State.lastPoint = p;
+                State.currentPath.push(normalizePoint(p));
+            }
+        }
 
-		ctx.lineCap = 'round';
-		ctx.lineWidth = brushSize.value;
-		ctx.lineTo(x, y);
-		ctx.stroke();
-		ctx.beginPath();
-		ctx.moveTo(x, y);
-	}
-	
-	canvas.addEventListener('mousemove', draw);
-	canvas.addEventListener('mouseup', () => isDrawing = false);
-	canvas.addEventListener('mouseout', () => isDrawing = false);
+        function stopDraw() {
+            if (!State.isDrawing) return;
+            State.isDrawing = false;
+            history.stopDrawing();
+            if (["line", "arrow", "rectangle", "circle"].includes(State.tool)) publishOperation({ kind:"shape", tool:State.tool, start:normalizePoint(State.shapeStart), end:normalizePoint(State.lastPoint || State.shapeStart), color:State.color, size:State.size });
+            else if (State.currentPath.length) publishOperation({ kind:"path", tool:State.tool, points:State.currentPath.slice(0,1200), color:State.color, size:State.size });
+            State.currentPath=[]; State.shapeStart=null;
+        }
 
-	colorPicker.addEventListener('input', () => {
-		lastColor = colorPicker.value;
-		if (currentMode !== 'eraser') {
-			ctx.strokeStyle = lastColor;
-		}
-	});
-	clear.addEventListener('click', () => {
-		hasInteracted = false; // Reset interaction state when clearing
-		ctx.clearRect(0, 0, canvas.width, canvas.height);
-		updateDefaultBrushColor();
-	});
-	
-	function oscillatorTimeout(callback, delay) {
-		const AudioContext = window.AudioContext || window.webkitAudioContext;
-		const ctx = new AudioContext();
-		
-		const oscillator = ctx.createOscillator();
-		const gain = ctx.createGain();
-		gain.gain.value = 0;
-		oscillator.connect(gain);
-		gain.connect(ctx.destination);
-		
-		let rafId;
-		let startTime = performance.now();
-		let isDone = false;
+        function draw(from, to) {
+            ctx.beginPath(); ctx.moveTo(from.x, from.y); ctx.lineTo(to.x, to.y);
+            ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+            ctx.lineWidth = State.tool === 'highlighter' ? State.size * 3 : State.size;
+            if (State.tool === 'eraser') { ctx.globalCompositeOperation = 'destination-out'; ctx.strokeStyle = 'rgba(0,0,0,1)'; }
+            else { ctx.globalCompositeOperation = 'source-over'; ctx.strokeStyle = State.color; if (State.tool === 'highlighter') ctx.globalAlpha = 0.3; }
+            ctx.stroke(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+        }
 
-		const checkTime = (timestamp) => {
-			if (isDone) return;
-			
-			if ((timestamp - startTime) >= delay) {
-				isDone = true;
-				oscillator.onended = () => {};
-				oscillator.disconnect();
-				gain.disconnect();
-				ctx.close();
-				cancelAnimationFrame(rafId);
-				callback();
-				return;
-			}
-			rafId = requestAnimationFrame(checkTime);
-		};
+        function drawShape(start, end) {
+            ctx.beginPath();
+            ctx.strokeStyle = State.color;
+            ctx.lineWidth = State.size;
+            ctx.lineCap = 'round';
+            
+            switch (State.tool) {
+                case 'line':
+                    ctx.moveTo(start.x, start.y);
+                    ctx.lineTo(end.x, end.y);
+                    break;
+                case 'arrow':
+                    const angle = Math.atan2(end.y - start.y, end.x - start.x);
+                    const headLen = 20;
+                    ctx.moveTo(start.x, start.y);
+                    ctx.lineTo(end.x, end.y);
+                    ctx.moveTo(end.x, end.y);
+                    ctx.lineTo(end.x - headLen * Math.cos(angle - Math.PI / 6), end.y - headLen * Math.sin(angle - Math.PI / 6));
+                    ctx.moveTo(end.x, end.y);
+                    ctx.lineTo(end.x - headLen * Math.cos(angle + Math.PI / 6), end.y - headLen * Math.sin(angle + Math.PI / 6));
+                    break;
+                case 'rectangle':
+                    ctx.strokeRect(start.x, start.y, end.x - start.x, end.y - start.y);
+                    return;
+                case 'circle':
+                    const rx = Math.abs(end.x - start.x) / 2;
+                    const ry = Math.abs(end.y - start.y) / 2;
+                    const cx = start.x + (end.x - start.x) / 2;
+                    const cy = start.y + (end.y - start.y) / 2;
+                    ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+                    break;
+            }
+            ctx.stroke();
+        }
 
-		oscillator.onended = () => {
-			if (isDone) return;
-			isDone = true;
-			cancelAnimationFrame(rafId);
-			oscillator.disconnect();
-			gain.disconnect();
-			ctx.close();
-			callback();
-		};
-		
-		oscillator.start();
-		oscillator.stop(ctx.currentTime + delay/1000);
-		rafId = requestAnimationFrame(checkTime);
-		
-		return {
-			clear: () => {
-				isDone = true;
-				cancelAnimationFrame(rafId);
-				oscillator.onended = () => {};
-				oscillator.disconnect();
-				gain.disconnect();
-				ctx.close();
-			}
-		};
-	}
+        function floodFill(startX, startY, fillColor) {
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const pixels = imageData.data;
+            const w = canvas.width;
+            const h = canvas.height;
+            
+            const startPos = (startY * w + startX) * 4;
+            const startR = pixels[startPos];
+            const startG = pixels[startPos + 1];
+            const startB = pixels[startPos + 2];
+            
+            const hex = fillColor.replace('#', '');
+            const fillR = parseInt(hex.substr(0, 2), 16);
+            const fillG = parseInt(hex.substr(2, 2), 16);
+            const fillB = parseInt(hex.substr(4, 2), 16);
+            
+            if (startR === fillR && startG === fillG && startB === fillB) return;
+            
+            const stack = [[startX, startY]];
+            const visited = new Set();
+            
+            while (stack.length) {
+                const [x, y] = stack.pop();
+                const key = `${x},${y}`;
+                if (visited.has(key) || x < 0 || x >= w || y < 0 || y >= h) continue;
+                
+                const pos = (y * w + x) * 4;
+                if (pixels[pos] !== startR || pixels[pos + 1] !== startG || pixels[pos + 2] !== startB) continue;
+                
+                visited.add(key);
+                pixels[pos] = fillR;
+                pixels[pos + 1] = fillG;
+                pixels[pos + 2] = fillB;
+                pixels[pos + 3] = 255;
+                
+                stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+            }
+            
+            ctx.putImageData(imageData, 0, 0);
+        }
 
-	// Create a composite canvas for streaming
-	let compositeCanvas = null;
-	let compositeCtx = null;
-	
-	function getCompositeCanvas() {
-		if (!compositeCanvas) {
-			compositeCanvas = document.createElement('canvas');
-			compositeCanvas.width = canvas.width;
-			compositeCanvas.height = canvas.height;
-			compositeCtx = compositeCanvas.getContext('2d');
-		}
-		return { compositeCanvas, compositeCtx };
-	}
-	
-	function drawComposite() {
-		const { compositeCtx } = getCompositeCanvas();
-		
-		// Clear composite canvas
-		compositeCtx.clearRect(0, 0, compositeCanvas.width, compositeCanvas.height);
-		
-		// Draw background canvas
-		compositeCtx.drawImage(backgroundCanvas, 0, 0);
-		
-		// Draw main canvas on top
-		compositeCtx.drawImage(canvas, 0, 0);
-	}
-	
-	async function createCanvasStream() {
-		const { compositeCanvas } = getCompositeCanvas();
-		const stream = compositeCanvas.captureStream(60);
-		const tracks = stream.getVideoTracks();
-		
-		const indicator = new Path2D();
-		indicator.arc(0, 0, 3, 0, Math.PI * 2);
-		indicator.moveTo(5, 0);
-		indicator.arc(0, 0, 5, 0, Math.PI * 2);
-		
-		let rotation = 0;
-		const ROTATION_SPEED = 0.01;
-		const OPACITY_BASE = 0.15;
-		const PULSE_AMOUNT = 0.05;
-		
-		function drawIndicator() {
-			// Draw the composite
-			drawComposite();
-			
-			// Add indicator to composite
-			const { compositeCtx } = getCompositeCanvas();
-			compositeCtx.save();
-			compositeCtx.translate(compositeCanvas.width - 15, compositeCanvas.height - 15);
-			compositeCtx.rotate(rotation);
-			
-			const opacity = OPACITY_BASE + Math.sin(rotation) * PULSE_AMOUNT;
-			compositeCtx.strokeStyle = `rgba(200, 200, 200, ${opacity})`;
-			compositeCtx.lineWidth = 1;
-			compositeCtx.stroke(indicator);
-			
-			compositeCtx.restore();
-			
-			rotation += ROTATION_SPEED;
-			oscillatorTimeout(drawIndicator, 50);
-		}
-		
-		oscillatorTimeout(drawIndicator, 50);
-		tracks.forEach(track => track.contentHint = 'detail');
-		return { stream, tracks };
-	}
+        /* =============================================
+           Text Tool
+           ============================================= */
+        function commitText() {
+            if (textInput.value && State.savedState) {
+                ctx.putImageData(State.savedState, 0, 0);
+                const scale = canvas.width / canvas.getBoundingClientRect().width;
+                const fontSize = Math.floor(State.size * 2 * scale);
+                ctx.font = `${fontSize}px Vazirmatn, Arial, sans-serif`;
+                ctx.fillStyle = State.color;
+                ctx.textBaseline = 'top';
+                const textLines = textInput.value.split(/\r?\n/);
+                const lineHeight = Math.ceil(fontSize * 1.35);
+                textLines.forEach((line, index) => ctx.fillText(line, State.textPos.x, State.textPos.y + index * lineHeight));
+                history.saveState(true);
+                publishOperation({ kind:"text", x:State.textPos.x/canvas.width, y:State.textPos.y/canvas.height, text:textInput.value.slice(0,2000), color:State.color, size:State.size });
+                State.savedState = null;
+            }
+            textInput.value = '';
+            textInput.style.display = 'none';
+        }
 
-	async function startStreaming() {
-		const iframe = document.querySelector('iframe');
-		if (!iframe) return;
+        function updateTextPreview() {
+            if (!State.savedState) return;
+            ctx.putImageData(State.savedState, 0, 0);
+            if (textInput.value) {
+                const scale = canvas.width / canvas.getBoundingClientRect().width;
+                const fontSize = Math.floor(State.size * 2 * scale);
+                ctx.font = `${fontSize}px Vazirmatn, Arial, sans-serif`;
+                ctx.fillStyle = State.color;
+                ctx.textBaseline = 'top';
+                const textLines = textInput.value.split(/\r?\n/);
+                const lineHeight = Math.ceil(fontSize * 1.35);
+                textLines.forEach((line, index) => ctx.fillText(line, State.textPos.x, State.textPos.y + index * lineHeight));
+            }
+        }
 
-		try {
-			if (useMediaTrackProcessor){
-				// Check if MediaStreamTrackProcessor are available
-				if (typeof MediaStreamTrackProcessor === 'function') {
-					const { tracks } = await createCanvasStream();
+        /* =============================================
+           Screen Share
+           ============================================= */
+        async function toggleScreenShare() {
+            const video = $('#screenShareVideo');
+            if (State.screenShare) {
+                State.screenShare.getTracks().forEach(track => track.stop());
+                State.screenShare = null; State.screenImage = null;
+                video.pause(); video.srcObject = null; video.style.display = 'none';
+                $('#screenShareBtn').classList.remove('tool-btn--active'); showToast('اشتراک صفحه متوقف شد'); return;
+            }
+            if (!navigator.mediaDevices?.getDisplayMedia) { showToast('مرورگر از اشتراک‌گذاری صفحه پشتیبانی نمی‌کند', 'error'); return; }
+            try {
+                const stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 30, max: 30 } }, audio: false });
+                const track = stream.getVideoTracks()[0]; if (!track) throw new Error('No display video track');
+                State.screenShare = stream; State.screenImage = video; video.srcObject = stream;
+                video.style.width = canvas.style.width; video.style.height = canvas.style.height;
+                video.style.left = '50%'; video.style.top = '50%'; video.style.transform = 'translate(-50%, -50%)'; video.style.display = 'block';
+                await video.play();
+                track.addEventListener('ended', () => {
+                    State.screenShare = null; State.screenImage = null; video.pause(); video.srcObject = null; video.style.display = 'none';
+                    $('#screenShareBtn').classList.remove('tool-btn--active'); showToast('اشتراک صفحه متوقف شد');
+                }, { once: true });
+                $('#screenShareBtn').classList.add('tool-btn--active'); showToast('پیش‌نمایش زنده صفحه فعال شد');
+            } catch (error) {
+                if (State.screenShare) State.screenShare.getTracks().forEach(track => track.stop());
+                State.screenShare = null; State.screenImage = null; video.pause(); video.srcObject = null; video.style.display = 'none';
+                $('#screenShareBtn').classList.remove('tool-btn--active');
+                showToast(error?.name === 'NotAllowedError' ? 'درخواست اشتراک صفحه لغو شد' : 'خطا در اشتراک صفحه', 'error');
+            }
+        }
 
-					// Process each track using MediaStreamTrackProcessor
-					await Promise.all(tracks.map(async track => {
-						const processor = new MediaStreamTrackProcessor(track);
-						const reader = processor.readable.getReader();
+        /* =============================================
+           VDO.Ninja P2P data-channel streaming
+           ============================================= */
+        function createVdoIframe(mode, config) {
+            const url = new URL(VDO_ORIGIN + "/");
+            if (mode === "publish") url.searchParams.set("push", config.push);
+            else url.searchParams.set("view", config.view);
+            if (config.room) url.searchParams.set("room", config.room);
+            if (config.password) url.searchParams.set("password", config.password);
+            url.searchParams.set("dataonly", "");
+            url.searchParams.set("cleanoutput", "");
+            const iframe = document.createElement("iframe");
+            iframe.title = "VDO.Ninja Whiteboard data connection";
+            iframe.allow = "autoplay; fullscreen; display-capture;";
+            iframe.referrerPolicy = "no-referrer";
+            iframe.setAttribute("aria-hidden", "true");
+            Object.assign(iframe.style, { position: "fixed", width: "1px", height: "1px", opacity: "0", pointerEvents: "none", left: "-10px", bottom: "0", border: "0" });
+            iframe.src = url.toString();
+            document.body.appendChild(iframe);
+            return iframe;
+        }
+        function normalizePoint(p) { return { x: Math.max(0, Math.min(1, p.x / canvas.width)), y: Math.max(0, Math.min(1, p.y / canvas.height)) }; }
+        function sendP2P(payload, uuid) {
+            if (!streamIframe?.contentWindow) return false;
+            const message = { sendData: { overlayNinja: payload }, type: "pcs" };
+            if (uuid) message.UUID = uuid;
+            try { streamIframe.contentWindow.postMessage(message, VDO_ORIGIN); return true; }
+            catch (error) { console.warn("Whiteboard data send failed:", error); updateStatus("خطا در ارسال تغییرات", false, { error: true }); return false; }
+        }
+        function publishOperation(operation) {
+            if (State.isViewer || State.streamConfig?.mode !== "stream") return;
+            State.sharedHistory.push(operation);
+            if (State.sharedHistory.length > MAX_SHARED_HISTORY) State.sharedHistory.shift();
+            State.sharedRedo.length = 0;
+            if (State.isStreaming) sendP2P({ drawingData: operation });
+        }
+        function createSharedSnapshot() {
+            try {
+                const ratio = Math.min(1, 720 / canvas.width);
+                const snapshot = document.createElement("canvas");
+                snapshot.width = Math.max(1, Math.round(canvas.width * ratio));
+                snapshot.height = Math.max(1, Math.round(canvas.height * ratio));
+                const snapshotContext = snapshot.getContext("2d");
+                snapshotContext.fillStyle = "#ffffff";
+                snapshotContext.fillRect(0, 0, snapshot.width, snapshot.height);
+                snapshotContext.drawImage(canvas, 0, 0, snapshot.width, snapshot.height);
+                return snapshot.toDataURL("image/jpeg", 0.48);
+            } catch (error) { console.warn("Could not capture initial whiteboard state:", error); return null; }
+        }
+        function sendSharedHistory(uuid) {
+            const snapshot = createSharedSnapshot();
+            const syncVersion = ++State.syncVersion;
+            sendP2P({ drawingHistory: [], snapshot, syncVersion }, uuid);
+        }
+        function drawRemoteOperation(op) {
+            if (!op || typeof op !== "object") return;
+            const px = p => ({ x: p.x * canvas.width, y: p.y * canvas.height });
+            history.saveState(true);
+            if (op.kind === "path" && Array.isArray(op.points) && op.points.length) {
+                const old = [State.tool, State.color, State.size];
+                State.tool = ["eraser", "highlighter"].includes(op.tool) ? op.tool : "brush";
+                State.color = op.color || "#000000"; State.size = Number(op.size) || 5;
+                const points = op.points.map(px);
+                if (points.length === 1) draw(points[0], points[0]);
+                for (let i = 1; i < points.length; i++) draw(points[i - 1], points[i]);
+                [State.tool, State.color, State.size] = old;
+            } else if (op.kind === "shape" && op.start && op.end) {
+                const old = [State.tool, State.color, State.size];
+                if (["line", "arrow", "rectangle", "circle"].includes(op.tool)) {
+                    State.tool = op.tool; State.color = op.color || "#000000"; State.size = Number(op.size) || 5;
+                    drawShape(px(op.start), px(op.end));
+                }
+                [State.tool, State.color, State.size] = old;
+            } else if (op.kind === "fill") floodFill(Math.floor(op.x * canvas.width), Math.floor(op.y * canvas.height), op.color || "#000000");
+            else if (op.kind === "text" && typeof op.text === "string") {
+                const oldColor = ctx.fillStyle, oldFont = ctx.font;
+                const fs = Math.max(10, Math.floor((Number(op.size) || 5) * 2 * canvas.width / canvas.getBoundingClientRect().width));
+                ctx.fillStyle = op.color || "#000000"; ctx.font = fs + "px Vazirmatn, Arial, sans-serif"; ctx.textBaseline = "top";
+                op.text.split(/\r?\n/).forEach((line, i) => ctx.fillText(line, op.x * canvas.width, op.y * canvas.height + i * Math.ceil(fs * 1.35)));
+                ctx.fillStyle = oldColor; ctx.font = oldFont;
+            } else if (op.kind === "clear") clearCanvas();
+            history.saveState(true);
+        }
+        function receiveSharedData(data, senderUUID) {
+            if (!data || typeof data !== "object") return;
+            if (data.requestHistory) { sendSharedHistory(senderUUID); return; }
+            if (Array.isArray(data.drawingHistory)) {
+                const version = Number(data.syncVersion) || 0;
+                if (version && version < State.lastAppliedSyncVersion) return;
+                State.isApplyingSnapshot = true;
+                State.pendingSnapshotVersion = Math.max(State.pendingSnapshotVersion, version);
+                const applyHistory = image => {
+                    if ((version && version < State.pendingSnapshotVersion) || (version && version < State.lastAppliedSyncVersion)) return;
+                    if (image) { clearCanvas(); ctx.drawImage(image, 0, 0, canvas.width, canvas.height); }
+                    else if (!data.snapshot) clearCanvas();
+                    history.clear(); State.sharedRedo = [];
+                    State.sharedHistory = data.drawingHistory.slice(-MAX_SHARED_HISTORY);
+                    State.sharedHistory.forEach(drawRemoteOperation);
+                    if (version) State.lastAppliedSyncVersion = version;
+                    State.isApplyingSnapshot = false;
+                    const queued = State.pendingRemoteOperations.splice(0);
+                    queued.forEach(payload => receiveSharedData(payload));
+                    updateStatus("تخته همگام‌سازی شد", true, { transient: true });
+                };
+                if (typeof data.snapshot === "string" && data.snapshot.startsWith("data:image/")) {
+                    const image = new Image();
+                    image.onload = () => applyHistory(image);
+                    image.onerror = () => applyHistory(null);
+                    image.src = data.snapshot;
+                } else applyHistory(null);
+                return;
+            }
+            const op = data.drawingData;
+            if (op && State.isApplyingSnapshot) { State.pendingRemoteOperations.push({ drawingData: op }); return; }
+            if (!op) return;
+            if (op === "undo") { history.undo(); const removed = State.sharedHistory.pop(); if (removed) State.sharedRedo.push(removed); return; }
+            if (op === "redo") { history.redo(); const restored = State.sharedRedo.pop(); if (restored) State.sharedHistory.push(restored); return; }
+            if (typeof op !== "object") return;
+            drawRemoteOperation(op);
+            State.sharedHistory.push(op);
+            if (State.sharedHistory.length > MAX_SHARED_HISTORY) State.sharedHistory.shift();
+        }
+        function attachVdoMessageHandler(iframe, mode) {
+            if (streamMessageHandler) window.removeEventListener("message", streamMessageHandler);
+            streamMessageHandler = event => {
+                if (event.origin !== VDO_ORIGIN || event.source !== iframe.contentWindow || !event.data || typeof event.data !== "object") return;
+                const message = event.data;
+                if (mode === "publish") {
+                    if (message.action === "push-connection" && message.value === true) {
+                        State.isStreaming = true;
+                        updateStatus("اتصال برقرار شد؛ منتظر بیننده", true, { transient: true });
+                    }
+                    if (message.action === "guest-connected" && message.streamID) {
+                        State.isStreaming = true;
+                        State.connectedPeers.add(message.streamID);
+                        updateStatus("بیننده متصل شد (" + State.connectedPeers.size + ")", true, { transient: true });
+                        sendSharedHistory(message.streamID);
+                    }
+                    if (message.action === "push-connection" && message.value === false && message.streamID) {
+                        State.connectedPeers.delete(message.streamID);
+                        updateStatus(State.connectedPeers.size ? "بیننده فعال: " + State.connectedPeers.size : "بیننده قطع شد؛ منتظر اتصال مجدد", false, { transient: true });
+                    }
+                    if (message.dataReceived?.overlayNinja) receiveSharedData(message.dataReceived.overlayNinja, message.UUID);
+                } else {
+                    if (message.action === "view-connection") {
+                        updateStatus(message.value ? "به اتاق متصل شدی؛ در حال همگام‌سازی" : "ارتباط با میزبان قطع شد", !!message.value, { busy: !!message.value, error: !message.value });
+                        if (message.value) sendP2P({ requestHistory: true });
+                    }
+                    if (message.action === "director-share" && message.value === false) updateStatus("اشتراک میزبان متوقف شد", false, { error: true });
+                    if (message.dataReceived?.overlayNinja) receiveSharedData(message.dataReceived.overlayNinja, message.UUID);
+                }
+            };
+            window.addEventListener("message", streamMessageHandler);
+        }
+        function updateShareControl(paused) {
+            const button = $("#stopShareBtn");
+            if (!button) return;
+            const label = paused ? "شروع مجدد" : "توقف اشتراک";
+            button.setAttribute("aria-label", label);
+            button.setAttribute("data-tooltip", label);
+            button.title = label;
+            button.innerHTML = paused
+                ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 11a8 8 0 1 0 2 5"/><polyline points="20 4 20 11 13 11"/></svg>'
+                : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><rect x="9" y="9" width="6" height="6" rx="1" fill="currentColor" stroke="none"/></svg>';
+            button.classList.toggle("tool-btn--danger", !paused);
+        }
+        function startStream(config) {
+            updateShareControl(false);
+            if (config.mode === "offline") {
+                stopStream(); State.isStreaming = false; State.isViewer = false; State.streamConfig = { mode: "offline" }; document.body.classList.remove("viewer-mode");
+                $("#shareBox").classList.remove("share-box--visible");
+                updateStatus("حالت آفلاین فعال است", false, { transient: true });
+                return;
+            }
+            if (!config.push) { showToast("شناسه اشتراک معتبر نیست", "error"); return; }
+            stopStream();
+            State.isViewer = false; document.body.classList.remove("viewer-mode");
+            document.body.classList.add("host-stream-mode");
+            State.streamConfig = config; State.sharedSnapshot = createSharedSnapshot();
+            State.sharedHistory = []; State.sharedRedo = []; State.connectedPeers.clear();
+            const link = new URL(window.location.href); link.search = ""; link.hash = "";
+            link.searchParams.set("view", config.push);
+            if (config.room) link.searchParams.set("room", config.room);
+            if (config.password) link.searchParams.set("password", config.password);
+            $("#viewLinkInput").value = link.toString();
+            $("#shareBox").classList.add("share-box--visible");
+            State.isStreaming = false; updateStatus("در حال ایجاد اتاق و اتصال به VDO.Ninja…", false, { busy: true });
+            streamIframe = createVdoIframe("publish", config);
+            attachVdoMessageHandler(streamIframe, "publish");
+            streamIframe.addEventListener("load", () => updateStatus("سرویس بارگذاری شد؛ در انتظار اتصال شبکه", false, { busy: true }), { once: true });
+            streamIframe.addEventListener("error", () => { State.isStreaming = false; updateStatus("بارگذاری سرویس ناموفق بود", false, { error: true }); showToast("اتصال به VDO.Ninja برقرار نشد", "error"); }, { once: true });
+        }
+        function startViewer(config) {
+            State.isViewer = true; State.streamConfig = config;
+            document.body.classList.remove("host-stream-mode");
+            document.body.classList.add("viewer-mode");
+            $("#startModal").classList.remove("modal-overlay--visible"); $("#shareBox").classList.remove("share-box--visible");
+            updateStatus("در حال اتصال به اتاق میزبان…", false, { busy: true });
+            streamIframe = createVdoIframe("viewer", config);
+            attachVdoMessageHandler(streamIframe, "viewer");
+            streamIframe.addEventListener("load", () => {
+                updateStatus("سرویس بارگذاری شد؛ در انتظار میزبان", false, { busy: true });
+                setTimeout(() => { if (State.isViewer) sendP2P({ requestHistory: true }); }, 1400);
+            }, { once: true });
+            streamIframe.addEventListener("error", () => updateStatus("اتصال به میزبان ناموفق بود", false, { error: true }), { once: true });
+        }
+        function pauseStream() {
+            if (State.isViewer || State.streamConfig?.mode !== "stream" || State.isStreamPaused) return;
+            const config = { ...State.streamConfig };
+            stopStream();
+            State.streamConfig = config;
+            State.isStreamPaused = true;
+            document.body.classList.add("host-stream-mode");
+            updateShareControl(true);
+            $("#shareBox").classList.remove("share-box--visible");
+            updateStatus("اشتراک متوقف شد؛ برای ادامه، شروع مجدد را بزنید", false);
+            showToast("اشتراک متوقف شد؛ محتوای تخته حفظ شده است");
+        }
+        function resumeStream() {
+            if (!State.isStreamPaused || State.streamConfig?.mode !== "stream") return;
+            const config = { ...State.streamConfig };
+            State.isStreamPaused = false;
+            startStream(config);
+            showToast("در حال شروع مجدد اشتراک تخته");
+        }
+        function stopStream() {
+            if (streamMessageHandler) { window.removeEventListener("message", streamMessageHandler); streamMessageHandler = null; }
+            if (streamIframe) {
+                try { streamIframe.contentWindow?.postMessage({ disconnect: true }, VDO_ORIGIN); } catch (_) {}
+                streamIframe.remove(); streamIframe = null;
+            }
+            State.isStreaming = false; State.connectedPeers.clear(); State.streamConfig = null;
+            document.body.classList.remove("host-stream-mode");
+        }
+        function exitViewer() {
+            stopStream(); State.isViewer = false; State.streamConfig = null;
+            document.body.classList.remove("viewer-mode");
+            clearCanvas(); history.clear(); State.sharedHistory = []; State.sharedRedo = [];
+            const url = new URL(window.location.href); url.search = ""; url.hash = "";
+            window.history.replaceState({}, "", url);
+            updateStatus("از اتاق خارج شدی", false, { transient: true }); showModal();
+        }
 
-						while (true) {
-							const { done, value } = await reader.read();
-							if (done) {
-								if (value) value.close();
-								break;
-							}
+        /* =============================================
+           Tools & UI
+           ============================================= */
+        function setTool(tool) {
+            State.tool = tool;
+            $$('.tool-btn[data-tool]').forEach(b => { const active=b.dataset.tool===tool; b.classList.toggle('tool-btn--active',active); b.setAttribute('aria-pressed',String(active)); });
+            canvasWrapper.dataset.tool = tool;
+            if (tool !== 'text') commitText();
+        }
 
-							try {
-								iframe.contentWindow.postMessage({
-									type: 'canvas-frame',
-									frame: value
-								}, '*');
-							} finally {
-								value.close();
-							}
-						}
-					}));
-					return;
-				} else {
-					useMediaTrackProcessor = false;
-				}
-			}
-		} catch (e) {
-			console.error("MediaTrackProcessor method failed, will fallback to toDataURL:", e);
-			useMediaTrackProcessor = false;
-			canvas.width=1280;
-			canvas.height=720;
-		}
+        function setColor(color) {
+            State.color = color;
+            $('#colorBtn').style.background = color;
+            $('#colorInput').value = color;
+        }
 
-		// If processor method not used or failed, fallback to toDataURL
-		if (!useMediaTrackProcessor) {
-			frameGenerator = setInterval(() => {
-				drawComposite();
-				const { compositeCanvas } = getCompositeCanvas();
-				const imageData = compositeCanvas.toDataURL('image/webp');
-				iframe.contentWindow.postMessage({
-					type: 'canvas-frame',
-					frame: imageData
-				}, '*');
-			}, 1000/10); // 10 fps
-		}
-	}
+        function setSize(size) {
+            State.size = parseInt(size);
+            $('#sizeSlider').value = size;
+            $('#sizeValue').textContent = size;
+        }
 
-	function stopStreaming() {
-		if (frameGenerator) {
-			clearInterval(frameGenerator);
-			frameGenerator = null;
-		}
-	}
-	window.addEventListener('unload', stopStreaming);
-	
-	
-	
-	
-	///////// the following is a loopback webrtc trick to get chrome to not throttle this tab when not visible.
-	try {
-		var receiveChannelCallback = function (e) {
-			remoteConnection.datachannel = event.channel;
-			remoteConnection.datachannel.onmessage = function (e) {};
-			remoteConnection.datachannel.onopen = function (e) {};
-			remoteConnection.datachannel.onclose = function (e) {};
-			setInterval(function () {
-				remoteConnection.datachannel.send("KEEPALIVE");
-			}, 1000);
-		};
-		var errorHandle = function (e) {};
-		var localConnection = new RTCPeerConnection();
-		var remoteConnection = new RTCPeerConnection();
-		localConnection.onicecandidate = e => !e.candidate || remoteConnection.addIceCandidate(e.candidate).catch(errorHandle);
-		remoteConnection.onicecandidate = e => !e.candidate || localConnection.addIceCandidate(e.candidate).catch(errorHandle);
-		remoteConnection.ondatachannel = receiveChannelCallback;
-		localConnection.sendChannel = localConnection.createDataChannel("sendChannel");
-		localConnection.sendChannel.onopen = function (e) {
-			localConnection.sendChannel.send("CONNECTED");
-		};
-		localConnection.sendChannel.onclose = function (e) {};
-		localConnection.sendChannel.onmessage = function (e) {};
-		localConnection
-			.createOffer()
-			.then(offer => localConnection.setLocalDescription(offer))
-			.then(() => remoteConnection.setRemoteDescription(localConnection.localDescription))
-			.then(() => remoteConnection.createAnswer())
-			.then(answer => remoteConnection.setLocalDescription(answer))
-			.then(() => {
-				localConnection.setRemoteDescription(remoteConnection.localDescription);
-				console.log("KEEP ALIVE TRICk ENABLED");
-			})
-			.catch(errorHandle);
-	} catch (e) {
-		console.log(e);
-	}
-	
-	function simulateFocus(element) {
-		// Create and dispatch focusin event
-		const focusInEvent = new FocusEvent('focusin', {
-			view: window,
-			bubbles: true,
-			cancelable: true
-		});
-		element.dispatchEvent(focusInEvent);
+        function download() {
+            const exportCanvas=document.createElement('canvas');exportCanvas.width=canvas.width;exportCanvas.height=canvas.height;
+            const exportContext=exportCanvas.getContext('2d');exportContext.fillStyle='#ffffff';exportContext.fillRect(0,0,exportCanvas.width,exportCanvas.height);
+            if(State.screenImage?.readyState>=2)exportContext.drawImage(State.screenImage,0,0,exportCanvas.width,exportCanvas.height);exportContext.drawImage(canvas,0,0);
+            const link=document.createElement('a');link.download=`whiteboard-${Date.now()}.png`;link.href=exportCanvas.toDataURL('image/png');link.click();
+            showToast('تصویر دانلود شد');
+        }
 
-		// Create and dispatch focus event
-		const focusEvent = new FocusEvent('focus', {
-			view: window,
-			bubbles: false,
-			cancelable: true
-		});
-		element.dispatchEvent(focusEvent);
-	}
+        /* =============================================
+           Modal
+           ============================================= */
+        function showModal() {
+            $('#startModal').classList.add('modal-overlay--visible');
+            $('#streamId').value = localStorage.getItem('wb_push') || '';
+            $('#roomName').value = localStorage.getItem('wb_room') || '';
+        }
 
-	
-	function preventBackgroundThrottling() {
-		window.onblur = null;
-		window.blurred = false;
-		document.hidden = false;
-		document.mozHidden = false;
-		document.webkitHidden = false;
-		
-		document.hasFocus = () => true;
-		window.onFocus = () => true;
+        function hideModal() {
+            $('#startModal').classList.remove('modal-overlay--visible');
+        }
 
-		Object.defineProperties(document, {
-			mozHidden: { value: false, configurable: true },
-			msHidden: { value: false, configurable: true },
-			webkitHidden: { value: false, configurable: true },
-			hidden: { value: false, configurable: true, writable: true },
-			visibilityState: { 
-				get: () => "visible",
-				configurable: true
-			}
-		});
-	}
+        function setMode(mode) {
+            $$('.mode-tab').forEach(t => t.classList.toggle('mode-tab--active', t.dataset.mode === mode));
+            $$('.mode-content').forEach(c => c.classList.toggle('mode-content--active', c.id === `${mode}Mode`));
+        }
 
-	const events = [
-		"visibilitychange",
-		"webkitvisibilitychange",
-		"blur",
-		"mozvisibilitychange",
-		"msvisibilitychange"
-	];
+        function generateId(len=12){const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';const bytes=new Uint8Array(len);if(window.crypto?.getRandomValues)window.crypto.getRandomValues(bytes);else for(let i=0;i<len;i++)bytes[i]=Math.floor(Math.random()*256);return Array.from(bytes,b=>chars[b%chars.length]).join('');}
 
-	events.forEach(event => {
-		window.addEventListener(event, (e) => {
-			e.stopImmediatePropagation();
-			e.preventDefault();
-		}, true);
-	});
+        function handleStart() {
+            if (State.startPending) return;
+            State.startPending = true;
+            const button = $("#startBtn");
+            button.disabled = true; button.setAttribute("aria-busy", "true");
+            try {
+                const mode = $(".mode-tab--active").dataset.mode;
+                hideModal();
+                if (mode === "offline") {
+                    updateStatus("در حال آماده‌سازی تخته آفلاین…", false, { busy: true });
+                    startStream({ mode: "offline" });
+                } else {
+                    const push = $("#streamId").value.trim() || generateId();
+                    const room = $("#roomName").value.trim();
+                    const password = $("#streamPassword").value.trim();
+                    startStream({ mode: "stream", push, room, password });
+                }
+            } catch (error) {
+                console.error("Whiteboard start failed:", error);
+                updateStatus("شروع تخته ناموفق بود", false, { error: true });
+                showToast("شروع تخته ناموفق بود؛ دوباره تلاش کنید", "error");
+            } finally {
+                State.startPending = false; button.disabled = false; button.removeAttribute("aria-busy");
+            }
+        }
 
-	setInterval(preventBackgroundThrottling, 200);
-</script>
+        /* =============================================
+           Toast
+           ============================================= */
+        function showToast(msg, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast toast--${type}`;
+            toast.textContent = msg;
+            $('#toastContainer').appendChild(toast);
+            
+            requestAnimationFrame(() => toast.classList.add('toast--visible'));
+            
+            setTimeout(() => {
+                toast.classList.remove('toast--visible');
+                setTimeout(() => toast.remove(), 250);
+            }, 3000);
+        }
+
+        /* =============================================
+           Copy Link
+           ============================================= */
+        async function copyLink() {
+            const text = $('#viewLinkInput').value;
+            try {
+                await navigator.clipboard.writeText(text);
+                showToast('لینک کپی شد');
+            } catch {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                ta.remove();
+                showToast('لینک کپی شد');
+            }
+        }
+
+        /* =============================================
+           Keyboard Shortcuts
+           ============================================= */
+        function handleKeyboard(e) {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+                if (e.key === 'Escape') {
+                    e.target.blur();
+                }
+                return;
+            }
+
+            const ctrl = e.ctrlKey || e.metaKey;
+            const shift = e.shiftKey;
+            const key = e.key.toLowerCase();
+
+            // Ctrl+Z - Undo
+            if (ctrl && key === 'z' && !shift) {
+                e.preventDefault();
+                if (history.undo()) {
+                    if(State.streamConfig?.mode==="stream"&&!State.isViewer){const op=State.sharedHistory.pop();if(op)State.sharedRedo.push(op);if(State.isStreaming)sendSharedHistory();}
+                    showShortcutHint('Ctrl+Z', 'برگرداندن');
+                }
+                return;
+            }
+
+            // Ctrl+Y or Ctrl+Shift+Z - Redo
+            if (ctrl && (key === 'y' || (key === 'z' && shift))) {
+                e.preventDefault();
+                if (history.redo()) {
+                    if(State.streamConfig?.mode==="stream"&&!State.isViewer){const op=State.sharedRedo.pop();if(op){State.sharedHistory.push(op);if(State.isStreaming)sendSharedHistory();}}
+                    showShortcutHint(key === 'y' ? 'Ctrl+Y' : 'Ctrl+Shift+Z', 'دوباره');
+                }
+                return;
+            }
+
+            // Ctrl+S - Save/Download
+            if (ctrl && key === 's') {
+                e.preventDefault();
+                download();
+                showShortcutHint('Ctrl+S', 'دانلود');
+                return;
+            }
+
+            // Tool shortcuts
+            if (!ctrl && !shift && !e.altKey) {
+                const toolShortcuts = {
+                    'b': 'brush',
+                    'h': 'highlighter',
+                    'e': 'eraser',
+                    'l': 'line',
+                    'a': 'arrow',
+                    'r': 'rectangle',
+                    'c': 'circle',
+                    't': 'text',
+                    'f': 'fill'
+                };
+
+                if (toolShortcuts[key]) {
+                    setTool(toolShortcuts[key]);
+                    showShortcutHint(key.toUpperCase(), toolShortcuts[key]);
+                    return;
+                }
+
+                // Size shortcuts
+                if (key === '[') {
+                    setSize(Math.max(1, State.size - 2));
+                    showShortcutHint('[', 'کوچک‌تر');
+                    return;
+                }
+                if (key === ']') {
+                    setSize(Math.min(50, State.size + 2));
+                    showShortcutHint(']', 'بزرگ‌تر');
+                    return;
+                }
+            }
+
+            // Escape
+            if (e.key === 'Escape') {
+                commitText();
+                stopDraw();
+                return;
+            }
+
+            // Delete - Clear
+            if (e.key === 'Delete') {
+                if (confirm('پاک شود؟')) {
+                    history.saveState(true);
+                    clearCanvas();
+                    history.saveState(true);
+                    State.sharedHistory=[]; State.sharedRedo=[];
+                    publishOperation({kind:'clear'});
+                    showToast('تخته پاک شد');
+                }
+            }
+        }
+
+        /* =============================================
+           Event Bindings
+           ============================================= */
+        function bindEvents() {
+            // Canvas events
+            canvas.addEventListener('pointerdown',e=>{if(State.isViewer||(e.pointerType==='mouse'&&e.button!==0))return;e.preventDefault();try{canvas.setPointerCapture(e.pointerId);}catch(_){}startDraw(e);});
+            canvas.addEventListener('pointermove',e=>{if(!State.isDrawing||State.isViewer)return;e.preventDefault();continueDraw(e);});
+            const finishPointer=e=>{if(State.isDrawing)stopDraw(e);try{if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);}catch(_){}};
+            canvas.addEventListener('pointerup',finishPointer);canvas.addEventListener('pointercancel',finishPointer);canvas.addEventListener('lostpointercapture',()=>{if(State.isDrawing)stopDraw();});
+            
+            canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+            
+            // Text input
+            textInput.addEventListener('input', updateTextPreview);
+            textInput.addEventListener('keydown', (e) => {
+                e.stopPropagation();
+                if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); commitText(); }
+                if (e.key === 'Escape') { textInput.value = ''; textInput.style.display = 'none'; State.savedState = null; }
+            });
+            
+            document.addEventListener('mousedown', (e) => {
+                if (e.target !== textInput && e.target !== canvas && textInput.style.display === 'block') {
+                    commitText();
+                }
+            });
+            
+            // Tool buttons
+            $$('.tool-btn[data-tool]').forEach(btn => {
+                btn.addEventListener('click', () => setTool(btn.dataset.tool));
+            });
+            
+            // Color & Size
+            $('#colorInput').addEventListener('input', (e) => setColor(e.target.value));
+            $('#colorBtn').addEventListener('click', () => $('#colorInput').click());
+            $('#sizeSlider').addEventListener('input', (e) => setSize(e.target.value));
+            
+            // Undo/Redo/Clear buttons
+            $('#undoBtn').addEventListener('click', () => {
+                if (history.undo()) { if(State.streamConfig?.mode==="stream"&&!State.isViewer){const op=State.sharedHistory.pop();if(op)State.sharedRedo.push(op);if(State.isStreaming)sendSharedHistory();} showShortcutHint('Ctrl+Z', 'برگرداندن'); }
+            });
+            
+            $('#redoBtn').addEventListener('click', () => {
+                if (history.redo()) { if(State.streamConfig?.mode==="stream"&&!State.isViewer){const op=State.sharedRedo.pop();if(op){State.sharedHistory.push(op);if(State.isStreaming)sendSharedHistory();}} showShortcutHint('Ctrl+Y', 'دوباره'); }
+            });
+            
+            $('#clearBtn').addEventListener('click', () => {
+                if (confirm('پاک شود؟')) {
+                    history.saveState(true);
+                    clearCanvas();
+                    history.saveState(true);
+                    State.sharedHistory=[]; State.sharedRedo=[];
+                    publishOperation({kind:'clear'});
+                    showToast('تخته پاک شد');
+                }
+            });
+            
+            // Side tools
+            $('#screenShareBtn').addEventListener('click', toggleScreenShare);
+            $('#downloadBtn').addEventListener('click', download);
+            
+            // Share
+            $('#shareBtn').addEventListener('click', () => {
+                if (State.streamConfig?.mode === "stream" && !State.isViewer) {
+                    $('#shareBox').classList.toggle('share-box--visible');
+                } else {
+                    showModal();
+                }
+            });
+            
+            $('#copyLinkBtn').addEventListener('click', copyLink);
+            $('#stopShareBtn').addEventListener('click', () => {
+                if (State.isStreamPaused) resumeStream();
+                else pauseStream();
+            });
+            $('#closeShareBox').addEventListener('click', () => $('#shareBox').classList.remove('share-box--visible'));
+            
+            // Modal
+            $$('.mode-tab').forEach(tab => {
+                tab.addEventListener('click', () => setMode(tab.dataset.mode));
+            });
+            
+            $("#startBtn").addEventListener("click", handleStart);
+            $("#viewerExitBtn").addEventListener("click", exitViewer);
+            $("#newRoomBtn").addEventListener("click", () => {
+                stopStream(); State.isViewer = false; State.streamConfig = null; State.isStreamPaused = false;
+                updateShareControl(false);
+                State.sharedHistory = []; State.sharedRedo = []; State.sharedSnapshot = null;
+                document.body.classList.remove("viewer-mode");
+                $("#shareBox").classList.remove("share-box--visible");
+                $("#streamId").value = ""; $("#streamPassword").value = "";
+                updateStatus("برای ساخت اتاق جدید آماده‌ای", false, { transient: true });
+                showModal();
+            });
+            $('#startModal').addEventListener('click', (e) => {
+                if (e.target === $('#startModal')) hideModal();
+            });
+            
+            // Keyboard
+            document.addEventListener('keydown', handleKeyboard);
+            
+            // Resize
+            const handleResize=()=>{clearTimeout(window.resizeTimer);window.resizeTimer=setTimeout(()=>{const previous=document.createElement('canvas');previous.width=canvas.width;previous.height=canvas.height;previous.getContext('2d').drawImage(canvas,0,0);resizeCanvas();ctx.drawImage(previous,0,0,canvas.width,canvas.height);},120);};
+            window.addEventListener('resize',handleResize);if(window.visualViewport)window.visualViewport.addEventListener('resize',handleResize);
+            if(window.ResizeObserver){const videoObserver=new ResizeObserver(()=>{const video=$('#screenShareVideo');if(video.style.display!=='none'){video.style.width=canvas.style.width;video.style.height=canvas.style.height;}});videoObserver.observe(canvasWrapper);}
+            
+            // Cleanup
+            window.addEventListener('pagehide', () => { stopStream(); if(State.screenShare)State.screenShare.getTracks().forEach(track=>track.stop()); });
+        }
+
+        /* =============================================
+           Initialize Draggable Toolbars
+           ============================================= */
+        function initDraggableToolbars() {
+            // Main Toolbar
+            mainToolbarDrag = new DraggableManager(
+                $('#mainToolbar'),
+                $('#toolbarDragHandle'),
+                {
+                    storageKey: CONFIG.TOOLBAR_STORAGE_KEY,
+                    boundary: '#canvasArea',
+                    positionIndicator: $('#toolbarPositionIndicator'),
+                    resetButton: $('#toolbarResetBtn'),
+                    onDragStart: () => {
+                        // جلوگیری از انتخاب متن هنگام درگ
+                        document.body.style.userSelect = 'none';
+                    },
+                    onDragEnd: (info) => {
+                        document.body.style.userSelect = '';
+                        if (info.moved) {
+                            showToast('موقعیت ذخیره شد', 'success');
+                        }
+                    }
+                }
+            );
+
+            // Side Tools
+            sideToolsDrag = new DraggableManager(
+                $('#sideTools'),
+                $('#sideToolsDragHandle'),
+                {
+                    storageKey: CONFIG.SIDE_TOOLS_STORAGE_KEY,
+                    boundary: '#canvasArea',
+                    onDragStart: () => {
+                        document.body.style.userSelect = 'none';
+                    },
+                    onDragEnd: () => {
+                        document.body.style.userSelect = '';
+                    }
+                }
+            );
+        }
+
+        /* =============================================
+           Initialization
+           ============================================= */
+        function init() {
+            console.log('🎨 RemoteVM Whiteboard - با قابلیت جابجایی نوار ابزار');
+            
+            resizeCanvas();
+            
+            // Initialize History Manager
+            history = new HistoryManager(canvas, CONFIG.MAX_UNDO);
+            history.onUpdate = updateUndoRedoUI;
+            
+            updateUndoRedoUI({
+                canUndo: false,
+                canRedo: false,
+                undoCount: 0,
+                redoCount: 0
+            });
+            
+            // Initialize Draggable Toolbars
+            initDraggableToolbars();
+            
+            bindEvents();
+            
+            // Check URL params
+            const params = new URLSearchParams(window.location.search);
+            const room = params.get("room") || params.get("r");
+            const push = params.get("push") || params.get("id");
+            const view = params.get("view");
+            const password = params.get("password") || params.get("p");
+            if (view) startViewer({ view, room, password });
+            else if (room || push) startStream({ mode: "stream", push: push || generateId(), room, password });
+            else { updateStatus("برای شروع، تخته را راه‌اندازی کن", false, { transient: true }); showModal(); }
+            
+            console.log('✅ نوار ابزار قابل جابجایی فعال شد - از دستگیره سمت راست استفاده کنید');
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
 </body>
-</html>
+</html>           
